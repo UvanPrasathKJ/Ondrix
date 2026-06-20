@@ -4,6 +4,7 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Chat from './pages/Chat';
+import Settings from './pages/Settings';
 
 // Lazy-load the heavy React Flow page so it doesn't bloat the initial bundle
 const NetworkMonitor = lazy(() => import('./pages/NetworkMonitor'));
@@ -18,6 +19,7 @@ function App() {
         <Route path="/register" element={<Register />} />
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/chat" element={<Chat />} />
+        <Route path="/settings" element={<Settings />} />
         <Route path="/network" element={
           <Suspense fallback={
             <div style={{
