@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import {
   ReactFlow,
   Handle, Position, useNodesState, useEdgesState, MarkerType,
@@ -13,12 +13,33 @@ import '../styles/NetworkMonitor.css';
 const IconStop  = () => <svg viewBox="0 0 24 24" fill="currentColor" width="11" height="11"><rect x="4" y="4" width="16" height="16" rx="1.5"/></svg>;
 const IconRoute = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><polyline points="17 3 21 7 17 11"/><path d="M3 11V7a4 4 0 0 1 4-4h14"/><polyline points="7 21 3 17 7 13"/><path d="M21 13v4a4 4 0 0 1-4 4H3"/></svg>;
 const IconSend  = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>;
+const IconHistory = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="11" height="11"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+const IconTrash = () => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" width="10" height="10"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>;
 
 /* ── Helpers ──────────────────────────────────────────── */
 function ri(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function rl(base, v = 15) { return Math.min(99, Math.max(5, base + (Math.random() - 0.5) * v * 2)); }
 function genId() { return 'RT-' + Array.from({length:6}, () => 'ABCDEF0123456789'[ri(0,15)]).join(''); }
 function nowT() { return new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit', second:'2-digit'}); }
+
+/* ── Route History — localStorage, max 50 entries ──────── */
+const HISTORY_KEY = 'nm_route_history';
+const MAX_HISTORY = 50;
+
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch {}
+}
+function pushHistory(list, entry) {
+  const next = [entry, ...list.filter(h => h.id !== entry.id)].slice(0, MAX_HISTORY);
+  saveHistory(next);
+  return next;
+}
 
 /* ════════════════════════════════════════════════════════
    NODE METADATA
@@ -339,6 +360,8 @@ export default function NetworkMonitor() {
   const [currentRoute, setCurrentRoute] = useState(null);
   const [nodeLoads,    setNodeLoads]    = useState({});
   const [drawerNode,   setDrawerNode]   = useState(null);
+  const [history,      setHistory]      = useState(loadHistory);   // ← route history
+  const [activeHistId, setActiveHistId] = useState(null);          // ← highlighted history item
   const [stats, setStats] = useState({
     routeId:'—', totalHops:0, estLatency:'—',
     successRate:'—', connections:'—', packetsSent:0, routeLifetime:'—',
@@ -360,6 +383,22 @@ export default function NetworkMonitor() {
     ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
     setCurrentRoute(route);
     setNodeLoads(loads);
+    setActiveHistId(route.id);
+
+    // Persist to history
+    const entry = {
+      id: route.id,
+      path: route.path,
+      hops: route.hops,
+      latency: route.totalLatency,
+      timestamp: route.timestamp,
+      successRate: route.successRate,
+      connections: route.connections,
+      packetsSent: route.packetsSent,
+      routeLifetime: route.routeLifetime,
+    };
+    setHistory(prev => pushHistory(prev, entry));
+
     setStats({
       routeId: route.id, totalHops: route.hops,
       estLatency: `${route.totalLatency}ms`,
@@ -372,12 +411,48 @@ export default function NetworkMonitor() {
   const stopSim = useCallback(() => {
     setSimRunning(false);
     setCurrentRoute(null);
+    setActiveHistId(null);
     const loads = {};
     ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
     setNodeLoads(loads);
     syncGraph(null, loads);
     setStats({routeId:'—', totalHops:0, estLatency:'—', successRate:'—', connections:'—', packetsSent:0, routeLifetime:'—'});
   }, [syncGraph]);
+
+  // Replay a history entry — re-applies its path to the graph
+  const replayHistoryRoute = useCallback((entry) => {
+    setActiveHistId(entry.id);
+    const fakeRoute = {
+      id: entry.id,
+      path: entry.path,
+      hops: entry.hops,
+      totalLatency: entry.latency,
+      timestamp: entry.timestamp,
+      successRate: entry.successRate,
+      connections: entry.connections,
+      packetsSent: entry.packetsSent,
+      routeLifetime: entry.routeLifetime,
+    };
+    setCurrentRoute(fakeRoute);
+    const loads = {};
+    ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
+    setNodeLoads(loads);
+    setStats({
+      routeId: entry.id,
+      totalHops: entry.hops,
+      estLatency: `${entry.latency}ms`,
+      successRate: entry.successRate,
+      connections: entry.connections,
+      packetsSent: entry.packetsSent,
+      routeLifetime: entry.routeLifetime,
+    });
+    syncGraph(fakeRoute, loads);
+  }, [syncGraph]);
+
+  const clearHistory = useCallback(() => {
+    setHistory([]);
+    saveHistory([]);
+  }, []);
 
   useEffect(() => {
     if (!simRunning) return;
@@ -450,9 +525,7 @@ export default function NetworkMonitor() {
               nodesConnectable={false}
               elementsSelectable={false}
               proOptions={{hideAttribution: true}}
-            >
-              {/* No background — pure dark gradient from CSS */}
-            </ReactFlow>
+            />
           </div>
 
           {/* Right panel */}
@@ -520,9 +593,88 @@ export default function NetworkMonitor() {
                 })}
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+
+            {/* ── ROUTE HISTORY PANEL ─────────────── */}
+            <div className="nm-section nm-hist-section">
+              <div className="nm-section-head">
+                <span className="nm-bar nm-bar-green"/>
+                <span className="nm-hist-head-label">ROUTE HISTORY</span>
+                <span className="nm-hist-count">{history.length}/{MAX_HISTORY}</span>
+                {history.length > 0 && (
+                  <button
+                    className="nm-hist-clear"
+                    onClick={clearHistory}
+                    title="Clear all history"
+                    aria-label="Clear route history"
+                  >
+                    <IconTrash/>
+                  </button>
+                )}
+              </div>
+
+              {history.length === 0 ? (
+                <div className="nm-hist-empty">
+                  <span className="nm-hist-empty-icon"><IconHistory/></span>
+                  <span className="nm-hist-empty-text">No routes recorded yet.<br/>Generate a route to begin.</span>
+                </div>
+              ) : (
+                <div className="nm-hist-list">
+                  <AnimatePresence initial={false}>
+                    {history.map((entry, idx) => {
+                      const isActive = activeHistId === entry.id;
+                      return (
+                        <motion.button
+                          key={entry.id}
+                          className={`nm-hist-item${isActive ? ' nm-hist-item--active' : ''}`}
+                          onClick={() => replayHistoryRoute(entry)}
+                          initial={{ opacity: 0, x: 18 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -12 }}
+                          transition={{ duration: 0.22, delay: idx < 5 ? idx * 0.04 : 0 }}
+                          layout
+                          aria-label={`Replay route ${entry.id}`}
+                          aria-pressed={isActive}
+                        >
+                          {/* Active glow bar on left */}
+                          {isActive && (
+                            <motion.span
+                              className="nm-hist-item__glow"
+                              layoutId="hist-glow"
+                              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
+                            />
+                          )}
+
+                          {/* Row 1: ID + timestamp */}
+                          <div className="nm-hist-item__top">
+                            <span className={`nm-hist-item__id${isActive ? ' nm-hist-item__id--active' : ''}`}>
+                              {entry.id}
+                            </span>
+                            <span className="nm-hist-item__ts">{entry.timestamp}</span>
+                          </div>
+
+                          {/* Row 2: metrics pills */}
+                          <div className="nm-hist-item__meta">
+                            <span className="nm-hist-pill nm-hist-pill--amber">
+                              {entry.latency}ms
+                            </span>
+                            <span className="nm-hist-pill nm-hist-pill--purple">
+                              {entry.hops} hops
+                            </span>
+                            <span className="nm-hist-pill nm-hist-pill--cyan">
+                              {entry.successRate}
+                            </span>
+                          </div>
+                        </motion.button>
+                      );
+                    })}
+                  </AnimatePresence>
+                </div>
+              )}
+            </div>
+
+          </div>{/* /nm-panel */}
+        </div>{/* /nm-body */}
+      </div>{/* /nm-main */}
 
       {/* Drawer */}
       <AnimatePresence>
