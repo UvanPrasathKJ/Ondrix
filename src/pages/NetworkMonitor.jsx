@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   ReactFlow,
   Handle, Position, useNodesState, useEdgesState, MarkerType,
@@ -7,6 +7,7 @@ import {
 import '@xyflow/react/dist/style.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '../components/Sidebar';
+import { useSettings, fireNotification } from '../context/SettingsContext';
 import '../styles/NetworkMonitor.css';
 
 /* ── Icons ──────────────────────────────────────────────── */
@@ -126,8 +127,10 @@ const DEFAULT_PATH = [
 ];
 
 /* ── Route builder (random, picks from RTX pool) ───────── */
-function buildRoute() {
-  const picks = [...RTX_IDS].sort(() => Math.random() - 0.5).slice(0, ri(4, 7));
+function buildRoute(hopCount = 6) {
+  // Clamp to valid range and pick exactly hopCount RTX nodes
+  const count = Math.max(3, Math.min(10, hopCount));
+  const picks = [...RTX_IDS].sort(() => Math.random() - 0.5).slice(0, count);
   const path  = ['user_ghost41', 'gw_main', ...picks, 'dest_nova88'];
   const lat   = picks.length * ri(8, 18);
   return {
@@ -356,12 +359,18 @@ const EDGE_TYPES = {bgEdge: BgEdge, activeEdge: ActiveEdge};
    MAIN COMPONENT
    ════════════════════════════════════════════════════════ */
 export default function NetworkMonitor() {
+  // Read live settings
+  const { settings } = useSettings();
+  const simulationMode = settings.simulationMode;
+  const hopCount       = settings.hopCount;
+  const encLabel       = settings.encryptionStrength === 'rsa2048' ? 'RSA-2048' : 'AES-256';
+
   const [simRunning,   setSimRunning]   = useState(false);
   const [currentRoute, setCurrentRoute] = useState(null);
   const [nodeLoads,    setNodeLoads]    = useState({});
   const [drawerNode,   setDrawerNode]   = useState(null);
-  const [history,      setHistory]      = useState(loadHistory);   // ← route history
-  const [activeHistId, setActiveHistId] = useState(null);          // ← highlighted history item
+  const [history,      setHistory]      = useState(loadHistory);
+  const [activeHistId, setActiveHistId] = useState(null);
   const [stats, setStats] = useState({
     routeId:'—', totalHops:0, estLatency:'—',
     successRate:'—', connections:'—', packetsSent:0, routeLifetime:'—',
@@ -378,107 +387,82 @@ export default function NetworkMonitor() {
   }, [setRfNodes, setRfEdges]);
 
   const generateRoute = useCallback(() => {
-    const route = buildRoute();
+    const route = buildRoute(hopCount);
     const loads = {};
     ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
-    setCurrentRoute(route);
-    setNodeLoads(loads);
-    setActiveHistId(route.id);
-
-    // Persist to history
+    setCurrentRoute(route); setNodeLoads(loads); setActiveHistId(route.id);
+    fireNotification('route', route.id);
     const entry = {
-      id: route.id,
-      path: route.path,
-      hops: route.hops,
-      latency: route.totalLatency,
-      timestamp: route.timestamp,
-      successRate: route.successRate,
-      connections: route.connections,
-      packetsSent: route.packetsSent,
-      routeLifetime: route.routeLifetime,
+      id:route.id, path:route.path, hops:route.hops, latency:route.totalLatency,
+      timestamp:route.timestamp, successRate:route.successRate,
+      connections:route.connections, packetsSent:route.packetsSent, routeLifetime:route.routeLifetime,
     };
     setHistory(prev => pushHistory(prev, entry));
-
-    setStats({
-      routeId: route.id, totalHops: route.hops,
-      estLatency: `${route.totalLatency}ms`,
-      successRate: route.successRate, connections: route.connections,
-      packetsSent: route.packetsSent, routeLifetime: route.routeLifetime,
-    });
+    setStats({ routeId:route.id, totalHops:route.hops, estLatency:`${route.totalLatency}ms`,
+      successRate:route.successRate, connections:route.connections,
+      packetsSent:route.packetsSent, routeLifetime:route.routeLifetime });
     syncGraph(route, loads);
-  }, [syncGraph]);
+  }, [syncGraph, hopCount]);
 
   const stopSim = useCallback(() => {
-    setSimRunning(false);
-    setCurrentRoute(null);
-    setActiveHistId(null);
+    setSimRunning(false); setCurrentRoute(null); setActiveHistId(null);
     const loads = {};
     ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
-    setNodeLoads(loads);
-    syncGraph(null, loads);
-    setStats({routeId:'—', totalHops:0, estLatency:'—', successRate:'—', connections:'—', packetsSent:0, routeLifetime:'—'});
+    setNodeLoads(loads); syncGraph(null, loads);
+    setStats({routeId:'—',totalHops:0,estLatency:'—',successRate:'—',connections:'—',packetsSent:0,routeLifetime:'—'});
   }, [syncGraph]);
 
-  // Replay a history entry — re-applies its path to the graph
   const replayHistoryRoute = useCallback((entry) => {
     setActiveHistId(entry.id);
-    const fakeRoute = {
-      id: entry.id,
-      path: entry.path,
-      hops: entry.hops,
-      totalLatency: entry.latency,
-      timestamp: entry.timestamp,
-      successRate: entry.successRate,
-      connections: entry.connections,
-      packetsSent: entry.packetsSent,
-      routeLifetime: entry.routeLifetime,
-    };
+    const fakeRoute = { id:entry.id, path:entry.path, hops:entry.hops,
+      totalLatency:entry.latency, timestamp:entry.timestamp, successRate:entry.successRate,
+      connections:entry.connections, packetsSent:entry.packetsSent, routeLifetime:entry.routeLifetime };
     setCurrentRoute(fakeRoute);
     const loads = {};
     ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
     setNodeLoads(loads);
-    setStats({
-      routeId: entry.id,
-      totalHops: entry.hops,
-      estLatency: `${entry.latency}ms`,
-      successRate: entry.successRate,
-      connections: entry.connections,
-      packetsSent: entry.packetsSent,
-      routeLifetime: entry.routeLifetime,
-    });
+    setStats({ routeId:entry.id, totalHops:entry.hops, estLatency:`${entry.latency}ms`,
+      successRate:entry.successRate, connections:entry.connections,
+      packetsSent:entry.packetsSent, routeLifetime:entry.routeLifetime });
     syncGraph(fakeRoute, loads);
   }, [syncGraph]);
 
-  const clearHistory = useCallback(() => {
-    setHistory([]);
-    saveHistory([]);
-  }, []);
+  const clearHistory = useCallback(() => { setHistory([]); saveHistory([]); }, []);
 
+  // Auto-route: only when simulationMode === 'auto'
+  useEffect(() => {
+    if (!simRunning || simulationMode !== 'auto') return;
+    const iv = setInterval(() => { generateRoute(); }, 6000);
+    return () => clearInterval(iv);
+  }, [simRunning, simulationMode, generateRoute]);
+
+  // Load ticker + node-offline notification
   useEffect(() => {
     if (!simRunning) return;
     const iv = setInterval(() => {
       const loads = {};
       ALL_IDS.forEach(id => { loads[id] = rl(NODE_META[id].bl); });
       setNodeLoads(loads);
-      setRfNodes(prev => prev.map(n => ({...n, data:{...n.data, load: loads[n.id] ?? n.data.load}})));
-      setStats(p => ({...p, packetsSent: (p.packetsSent || 0) + ri(1, 8)}));
+      setRfNodes(prev => prev.map(n => ({...n, data:{...n.data, load:loads[n.id]??n.data.load}})));
+      setStats(p => ({...p, packetsSent:(p.packetsSent||0)+ri(1,8)}));
+      if (Math.random() < 0.1) {
+        const offId = RTX_IDS[ri(0, RTX_IDS.length-1)];
+        fireNotification('nodeOffline', NODE_META[offId]?.name ?? offId);
+      }
     }, 1800);
     return () => clearInterval(iv);
   }, [simRunning, setRfNodes]);
 
   const onNodeClick = useCallback((_, node) => {
     const m = NODE_META[node.id];
-    if (m) setDrawerNode({meta: m, load: nodeLoads[node.id] ?? m.bl});
+    if (m) setDrawerNode({meta:m, load:nodeLoads[node.id]??m.bl});
   }, [nodeLoads]);
 
-  // right-panel route list — default path when no route generated yet
-  const displayPath = currentRoute ? currentRoute.path : DEFAULT_PATH;
-  const routeNodes  = displayPath.map(id => NODE_META[id]).filter(Boolean);
-
-  // right-panel stats for default route
+  const displayPath  = currentRoute ? currentRoute.path : DEFAULT_PATH;
+  const routeNodes   = displayPath.map(id => NODE_META[id]).filter(Boolean);
   const displayStats = currentRoute ? stats : {
-    routeId: 'RT-3AB983', totalHops: 6, estLatency: '73ms',
-    successRate: '97%', connections: 51, packetsSent: 328, routeLifetime: '59s',
+    routeId:'RT-3AB983', totalHops:6, estLatency:'73ms',
+    successRate:'97%', connections:51, packetsSent:328, routeLifetime:'59s',
   };
 
   return (
@@ -490,86 +474,48 @@ export default function NetworkMonitor() {
         <div className="nm-header">
           <div className="nm-header-left">
             <span className="nm-title">Network Monitor</span>
-            <span className={`nm-badge${simRunning ? ' nm-badge-active' : ''}`}>
+            <span className={`nm-badge${simRunning?' nm-badge-active':''}`}>
               <span className="nm-badge-dot"/>
-              {simRunning ? 'SIMULATION ACTIVE' : 'SIMULATION ACTIVE'}
+              {simRunning?(simulationMode==='auto'?'AUTO ROUTING':'MANUAL MODE'):'STANDBY'}
+            </span>
+            <span style={{fontFamily:'var(--mono)',fontSize:'9px',color:'rgba(245,158,11,0.65)',
+              background:'rgba(245,158,11,0.07)',border:'1px solid rgba(245,158,11,0.18)',
+              borderRadius:'20px',padding:'2px 8px',letterSpacing:'0.1em'}}>
+              {simulationMode.toUpperCase()} · {hopCount} HOPS
             </span>
           </div>
           <div className="nm-controls">
-            {simRunning
-              ? <button className="nm-btn nm-stop"  onClick={stopSim}><IconStop/> STOP</button>
-              : <button className="nm-btn nm-stop"  onClick={stopSim}><IconStop/> STOP</button>
-            }
-            <button className="nm-btn nm-new"  onClick={generateRoute}><IconRoute/> NEW ROUTE</button>
-            <button className="nm-btn nm-send" onClick={generateRoute}><IconSend/> SEND PACKET</button>
+            <button className="nm-btn nm-stop"  onClick={stopSim}><IconStop/> STOP</button>
+            <button className="nm-btn nm-new"   onClick={()=>{setSimRunning(true);generateRoute();}}><IconRoute/> NEW ROUTE</button>
+            <button className="nm-btn nm-send"  onClick={()=>{setSimRunning(true);generateRoute();}}><IconSend/> SEND PACKET</button>
           </div>
         </div>
 
         {/* Body */}
         <div className="nm-body">
-
-          {/* React Flow canvas */}
           <div className="nm-canvas">
-            <ReactFlow
-              nodes={rfNodes} edges={rfEdges}
+            <ReactFlow nodes={rfNodes} edges={rfEdges}
               onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
-              onNodeClick={onNodeClick}
-              nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
-              fitView fitViewOptions={{padding: 0.10}}
-              minZoom={0.25} maxZoom={2.5}
-              zoomOnScroll={false}
-              zoomOnPinch={false}
-              zoomOnDoubleClick={false}
-              panOnDrag={false}
-              nodesDraggable={false}
-              nodesConnectable={false}
-              elementsSelectable={false}
-              proOptions={{hideAttribution: true}}
-            />
+              onNodeClick={onNodeClick} nodeTypes={NODE_TYPES} edgeTypes={EDGE_TYPES}
+              fitView fitViewOptions={{padding:0.10}} minZoom={0.25} maxZoom={2.5}
+              zoomOnScroll={false} zoomOnPinch={false} zoomOnDoubleClick={false}
+              panOnDrag={false} nodesDraggable={false} nodesConnectable={false}
+              elementsSelectable={false} proOptions={{hideAttribution:true}}/>
           </div>
 
-          {/* Right panel */}
           <div className="nm-panel">
-
             {/* Live Metrics */}
             <div className="nm-section">
               <div className="nm-section-head"><span className="nm-bar nm-bar-purple"/>LIVE METRICS</div>
               <div className="nm-grid">
-                <div className="nm-card">
-                  <div className="nm-card-lbl">ROUTE ID</div>
-                  <div className="nm-card-val nm-c-cyan nm-sm">{displayStats.routeId}</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">TOTAL HOPS</div>
-                  <div className="nm-card-val nm-c-purple">{displayStats.totalHops}</div>
-                  <div className="nm-card-hint">relay nodes</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">ENCRYPTION</div>
-                  <div className="nm-card-val nm-c-cyan nm-sm2">AES-256</div>
-                  <div className="nm-card-hint">end-to-end</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">EST. LATENCY</div>
-                  <div className="nm-card-val nm-c-amber">{displayStats.estLatency}</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">SUCCESS RATE</div>
-                  <div className="nm-card-val nm-c-dim">{displayStats.successRate}</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">CONNECTIONS</div>
-                  <div className="nm-card-val nm-c-dim">{displayStats.connections}</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">PACKETS SENT</div>
-                  <div className="nm-card-val nm-c-cyan">{displayStats.packetsSent}</div>
-                </div>
-                <div className="nm-card">
-                  <div className="nm-card-lbl">ROUTE LIFETIME</div>
-                  <div className="nm-card-val nm-c-amber">{displayStats.routeLifetime}</div>
-                  <div className="nm-card-nominal">✓ Nominal</div>
-                </div>
+                <div className="nm-card"><div className="nm-card-lbl">ROUTE ID</div><div className="nm-card-val nm-c-cyan nm-sm">{displayStats.routeId}</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">TOTAL HOPS</div><div className="nm-card-val nm-c-purple">{displayStats.totalHops}</div><div className="nm-card-hint">relay nodes</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">ENCRYPTION</div><div className="nm-card-val nm-c-cyan nm-sm2">{encLabel}</div><div className="nm-card-hint">end-to-end</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">EST. LATENCY</div><div className="nm-card-val nm-c-amber">{displayStats.estLatency}</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">SUCCESS RATE</div><div className="nm-card-val nm-c-dim">{displayStats.successRate}</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">CONNECTIONS</div><div className="nm-card-val nm-c-dim">{displayStats.connections}</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">PACKETS SENT</div><div className="nm-card-val nm-c-cyan">{displayStats.packetsSent}</div></div>
+                <div className="nm-card"><div className="nm-card-lbl">ROUTE LIFETIME</div><div className="nm-card-val nm-c-amber">{displayStats.routeLifetime}</div><div className="nm-card-nominal">✓ Nominal</div></div>
               </div>
             </div>
 
@@ -577,15 +523,15 @@ export default function NetworkMonitor() {
             <div className="nm-section">
               <div className="nm-section-head">
                 <span className="nm-bar nm-bar-cyan"/>
-                ACTIVE ROUTE{currentRoute ? ` — ${currentRoute.timestamp}` : ' — 05:42:31 PM'}
+                ACTIVE ROUTE{currentRoute?` — ${currentRoute.timestamp}`:''}
               </div>
               <div className="nm-route-list">
                 {routeNodes.map(node => {
-                  const c = node.type==='user' ? '#22d3ee' : node.type==='gateway' ? '#f59e0b' : node.type==='dest' ? '#34d399' : '#a78bfa';
-                  const l = node.type==='user' ? 'User' : node.type==='gateway' ? 'Gateway' : node.type==='dest' ? 'Destination' : 'Routing';
+                  const c=node.type==='user'?'#22d3ee':node.type==='gateway'?'#f59e0b':node.type==='dest'?'#34d399':'#a78bfa';
+                  const l=node.type==='user'?'User':node.type==='gateway'?'Gateway':node.type==='dest'?'Destination':'Routing';
                   return (
                     <div key={node.id} className="nm-route-row">
-                      <span className="nm-route-dot" style={{background:c, boxShadow:`0 0 5px ${c}`}}/>
+                      <span className="nm-route-dot" style={{background:c,boxShadow:`0 0 5px ${c}`}}/>
                       <span className="nm-route-name">{node.name}</span>
                       <span className="nm-route-type">{l}</span>
                     </div>
@@ -594,25 +540,17 @@ export default function NetworkMonitor() {
               </div>
             </div>
 
-            {/* ── ROUTE HISTORY PANEL ─────────────── */}
+            {/* Route History */}
             <div className="nm-section nm-hist-section">
               <div className="nm-section-head">
                 <span className="nm-bar nm-bar-green"/>
                 <span className="nm-hist-head-label">ROUTE HISTORY</span>
                 <span className="nm-hist-count">{history.length}/{MAX_HISTORY}</span>
-                {history.length > 0 && (
-                  <button
-                    className="nm-hist-clear"
-                    onClick={clearHistory}
-                    title="Clear all history"
-                    aria-label="Clear route history"
-                  >
-                    <IconTrash/>
-                  </button>
+                {history.length>0 && (
+                  <button className="nm-hist-clear" onClick={clearHistory} aria-label="Clear route history"><IconTrash/></button>
                 )}
               </div>
-
-              {history.length === 0 ? (
+              {history.length===0 ? (
                 <div className="nm-hist-empty">
                   <span className="nm-hist-empty-icon"><IconHistory/></span>
                   <span className="nm-hist-empty-text">No routes recorded yet.<br/>Generate a route to begin.</span>
@@ -620,49 +558,25 @@ export default function NetworkMonitor() {
               ) : (
                 <div className="nm-hist-list">
                   <AnimatePresence initial={false}>
-                    {history.map((entry, idx) => {
-                      const isActive = activeHistId === entry.id;
+                    {history.map((entry,idx) => {
+                      const isActive=activeHistId===entry.id;
                       return (
-                        <motion.button
-                          key={entry.id}
-                          className={`nm-hist-item${isActive ? ' nm-hist-item--active' : ''}`}
-                          onClick={() => replayHistoryRoute(entry)}
-                          initial={{ opacity: 0, x: 18 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          exit={{ opacity: 0, x: -12 }}
-                          transition={{ duration: 0.22, delay: idx < 5 ? idx * 0.04 : 0 }}
-                          layout
-                          aria-label={`Replay route ${entry.id}`}
-                          aria-pressed={isActive}
-                        >
-                          {/* Active glow bar on left */}
-                          {isActive && (
-                            <motion.span
-                              className="nm-hist-item__glow"
-                              layoutId="hist-glow"
-                              transition={{ type: 'spring', stiffness: 400, damping: 28 }}
-                            />
-                          )}
-
-                          {/* Row 1: ID + timestamp */}
+                        <motion.button key={entry.id}
+                          className={`nm-hist-item${isActive?' nm-hist-item--active':''}`}
+                          onClick={()=>replayHistoryRoute(entry)}
+                          initial={{opacity:0,x:18}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-12}}
+                          transition={{duration:0.22,delay:idx<5?idx*0.04:0}} layout
+                          aria-label={`Replay route ${entry.id}`} aria-pressed={isActive}>
+                          {isActive&&<motion.span className="nm-hist-item__glow" layoutId="hist-glow"
+                            transition={{type:'spring',stiffness:400,damping:28}}/>}
                           <div className="nm-hist-item__top">
-                            <span className={`nm-hist-item__id${isActive ? ' nm-hist-item__id--active' : ''}`}>
-                              {entry.id}
-                            </span>
+                            <span className={`nm-hist-item__id${isActive?' nm-hist-item__id--active':''}`}>{entry.id}</span>
                             <span className="nm-hist-item__ts">{entry.timestamp}</span>
                           </div>
-
-                          {/* Row 2: metrics pills */}
                           <div className="nm-hist-item__meta">
-                            <span className="nm-hist-pill nm-hist-pill--amber">
-                              {entry.latency}ms
-                            </span>
-                            <span className="nm-hist-pill nm-hist-pill--purple">
-                              {entry.hops} hops
-                            </span>
-                            <span className="nm-hist-pill nm-hist-pill--cyan">
-                              {entry.successRate}
-                            </span>
+                            <span className="nm-hist-pill nm-hist-pill--amber">{entry.latency}ms</span>
+                            <span className="nm-hist-pill nm-hist-pill--purple">{entry.hops} hops</span>
+                            <span className="nm-hist-pill nm-hist-pill--cyan">{entry.successRate}</span>
                           </div>
                         </motion.button>
                       );
@@ -671,10 +585,9 @@ export default function NetworkMonitor() {
                 </div>
               )}
             </div>
-
-          </div>{/* /nm-panel */}
-        </div>{/* /nm-body */}
-      </div>{/* /nm-main */}
+          </div>
+        </div>
+      </div>
 
       {/* Drawer */}
       <AnimatePresence>
@@ -682,21 +595,21 @@ export default function NetworkMonitor() {
           <>
             <motion.div className="nm-backdrop"
               initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}
-              onClick={() => setDrawerNode(null)}/>
+              onClick={()=>setDrawerNode(null)}/>
             <motion.div className="nm-drawer"
               initial={{x:360}} animate={{x:0}} exit={{x:360}}
-              transition={{type:'spring', stiffness:320, damping:32}}>
+              transition={{type:'spring',stiffness:320,damping:32}}>
               <div className="nm-drawer-head">
                 <div>
                   <div className="nm-drawer-name">{drawerNode.meta.name}</div>
                   <div className="nm-drawer-type">{drawerNode.meta.sub}</div>
                 </div>
-                <button className="nm-drawer-close" onClick={() => setDrawerNode(null)}>✕</button>
+                <button className="nm-drawer-close" onClick={()=>setDrawerNode(null)}>✕</button>
               </div>
               <div className="nm-drawer-body">
-                {[['Traffic', drawerNode.meta.tr],['Avg Latency', drawerNode.meta.lat],
-                  ['Uptime', drawerNode.meta.up],['Connections', drawerNode.meta.cn]
-                ].map(([k,v]) => (
+                {[['Traffic',drawerNode.meta.tr],['Avg Latency',drawerNode.meta.lat],
+                  ['Uptime',drawerNode.meta.up],['Connections',drawerNode.meta.cn]
+                ].map(([k,v])=>(
                   <div key={k} className="nm-drawer-row">
                     <span className="nm-drawer-k">{k}</span>
                     <span className="nm-drawer-v">{v}</span>

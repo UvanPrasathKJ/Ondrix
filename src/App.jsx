@@ -1,42 +1,44 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Login from './pages/Login';
+import { SettingsProvider } from './context/SettingsContext';
+import Login    from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Chat from './pages/Chat';
+import Chat     from './pages/Chat';
 import Settings from './pages/Settings';
 
-// Lazy-load the heavy React Flow page so it doesn't bloat the initial bundle
+// Lazy-load the heavy React Flow page
 const NetworkMonitor = lazy(() => import('./pages/NetworkMonitor'));
 
-function App() {
+const NMFallback = (
+  <div style={{
+    display:'flex', alignItems:'center', justifyContent:'center',
+    height:'100vh', background:'#060810',
+    fontFamily:'JetBrains Mono, monospace', color:'rgba(34,211,238,0.7)',
+    fontSize:13, letterSpacing:'0.1em',
+  }}>
+    // Loading Network Monitor...
+  </div>
+);
+
+export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        {/* Redirect root to /login */}
-        <Route path="/" element={<Navigate to="/login" replace />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/chat" element={<Chat />} />
-        <Route path="/settings" element={<Settings />} />
-        <Route path="/network" element={
-          <Suspense fallback={
-            <div style={{
-              display:'flex', alignItems:'center', justifyContent:'center',
-              height:'100vh', background:'#060810',
-              fontFamily:'JetBrains Mono, monospace', color:'rgba(34,211,238,0.7)',
-              fontSize:13, letterSpacing:'0.1em'
-            }}>
-              // Loading Network Monitor...
-            </div>
-          }>
-            <NetworkMonitor />
-          </Suspense>
-        } />
-      </Routes>
-    </BrowserRouter>
+    <SettingsProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/"         element={<Navigate to="/login" replace />} />
+          <Route path="/login"    element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/chat"     element={<Chat />} />
+          <Route path="/settings" element={<Settings />} />
+          <Route path="/network"  element={
+            <Suspense fallback={NMFallback}>
+              <NetworkMonitor />
+            </Suspense>
+          } />
+        </Routes>
+      </BrowserRouter>
+    </SettingsProvider>
   );
 }
-
-export default App;

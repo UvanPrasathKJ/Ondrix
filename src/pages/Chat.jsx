@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '../components/Sidebar';
+import { fireNotification } from '../context/SettingsContext';
 import '../styles/Chat.css';
 
 /* ════════════════════════════════════════════════════════
@@ -432,6 +433,8 @@ function Chat() {
         ...prev,
         [cid]: [...(prev[cid] ?? []), { id: uid(), from: 'them', text, time: now, date: 'Today' }],
       }));
+      // Fire notification if toggle is on
+      fireNotification('message', `from contact #${cid}`);
     }, 1400 + Math.random() * 1000);
   }
 
