@@ -1,0 +1,249 @@
+/* ═══════════════════════════════════════════════════════
+   TOAST NOTIFICATIONS — cyber glassmorphism theme
+   ═══════════════════════════════════════════════════════ */
+
+/* ── Container: fixed top-right, stacked vertically ──── */
+.toast-container {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 320px;
+  max-width: calc(100vw - 36px);
+  pointer-events: none; /* let clicks pass through the gap between toasts */
+}
+
+/* ── Base toast card ─────────────────────────────────── */
+.toast {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 12px 14px 14px 16px;
+  border-radius: 10px;
+  overflow: hidden;
+  pointer-events: all;
+  cursor: default;
+
+  /* Glassmorphism */
+  background: rgba(8, 12, 26, 0.82);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+
+  /* Subtle inner highlight at the top */
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+/* ── Neon left accent bar ───────────────────────────── */
+.toast__bar {
+  position: absolute;
+  left: 0;
+  top: 10%;
+  bottom: 10%;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  transition: none;
+}
+
+/* ── Icon badge ─────────────────────────────────────── */
+.toast__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid;
+  margin-top: 1px;
+}
+
+/* ── Text body ──────────────────────────────────────── */
+.toast__body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.toast__title {
+  font-family: var(--mono, 'JetBrains Mono', monospace);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  margin-bottom: 2px;
+}
+
+.toast__msg {
+  font-family: var(--font, 'Inter', sans-serif);
+  font-size: 11px;
+  line-height: 1.45;
+  color: rgba(200, 211, 240, 0.72);
+}
+
+/* ── Close button ───────────────────────────────────── */
+.toast__close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 5px;
+  cursor: pointer;
+  color: rgba(200, 211, 240, 0.45);
+  margin-top: 1px;
+  transition: background 0.15s, color 0.15s;
+}
+.toast__close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: rgba(200, 211, 240, 0.9);
+}
+
+/* ── Progress bar (auto-dismiss timer) ──────────────── */
+.toast__progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  border-radius: 0 0 10px 10px;
+  transform-origin: left center;
+}
+
+/* ════════════════════════════════════════════════════════
+   TYPE VARIANTS
+   ════════════════════════════════════════════════════════ */
+
+/* ── SUCCESS (cyan/green) ──────────────────────────── */
+.toast--success {
+  border-color: rgba(52, 211, 153, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(52, 211, 153, 0.10);
+}
+.toast--success .toast__bar {
+  background: #34d399;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.7);
+}
+.toast--success .toast__icon {
+  background: rgba(52, 211, 153, 0.12);
+  border-color: rgba(52, 211, 153, 0.35);
+  color: #34d399;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.22);
+}
+.toast--success .toast__title {
+  color: #34d399;
+  text-shadow: 0 0 8px rgba(52, 211, 153, 0.5);
+}
+.toast--success .toast__progress {
+  background: linear-gradient(90deg, #34d399, rgba(52, 211, 153, 0.3));
+}
+
+/* ── WARNING (amber) ───────────────────────────────── */
+.toast--warning {
+  border-color: rgba(245, 158, 11, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(245, 158, 11, 0.10);
+}
+.toast--warning .toast__bar {
+  background: #f59e0b;
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.7);
+}
+.toast--warning .toast__icon {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+  color: #f59e0b;
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.22);
+}
+.toast--warning .toast__title {
+  color: #f59e0b;
+  text-shadow: 0 0 8px rgba(245, 158, 11, 0.5);
+}
+.toast--warning .toast__progress {
+  background: linear-gradient(90deg, #f59e0b, rgba(245, 158, 11, 0.3));
+}
+
+/* ── ERROR (red) ───────────────────────────────────── */
+.toast--error {
+  border-color: rgba(244, 63, 94, 0.28);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(244, 63, 94, 0.10);
+}
+.toast--error .toast__bar {
+  background: #f43f5e;
+  box-shadow: 0 0 8px rgba(244, 63, 94, 0.7);
+}
+.toast--error .toast__icon {
+  background: rgba(244, 63, 94, 0.12);
+  border-color: rgba(244, 63, 94, 0.35);
+  color: #f43f5e;
+  box-shadow: 0 0 10px rgba(244, 63, 94, 0.22);
+}
+.toast--error .toast__title {
+  color: #f43f5e;
+  text-shadow: 0 0 8px rgba(244, 63, 94, 0.5);
+}
+.toast--error .toast__progress {
+  background: linear-gradient(90deg, #f43f5e, rgba(244, 63, 94, 0.3));
+}
+
+/* ── INFO (cyan/purple) ────────────────────────────── */
+.toast--info {
+  border-color: rgba(34, 211, 238, 0.22);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 8px 32px rgba(0, 0, 0, 0.55),
+    0 0 24px rgba(34, 211, 238, 0.08);
+}
+.toast--info .toast__bar {
+  background: #22d3ee;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.7);
+}
+.toast--info .toast__icon {
+  background: rgba(34, 211, 238, 0.10);
+  border-color: rgba(34, 211, 238, 0.30);
+  color: #22d3ee;
+  box-shadow: 0 0 10px rgba(34, 211, 238, 0.18);
+}
+.toast--info .toast__title {
+  color: #22d3ee;
+  text-shadow: 0 0 8px rgba(34, 211, 238, 0.4);
+}
+.toast--info .toast__progress {
+  background: linear-gradient(90deg, #22d3ee, rgba(34, 211, 238, 0.3));
+}
+
+/* ── Hover lift effect ──────────────────────────────── */
+.toast:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 12px 40px rgba(0, 0, 0, 0.6),
+    0 0 32px rgba(139, 92, 246, 0.12);
+}
+
+/* ── Responsive ─────────────────────────────────────── */
+@media (max-width: 480px) {
+  .toast-container {
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    width: auto;
+    max-width: 100%;
+  }
+}
