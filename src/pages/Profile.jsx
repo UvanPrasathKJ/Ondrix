@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import Sidebar from '../components/Sidebar';
 import { useSettings } from '../context/SettingsContext';
 
@@ -13,15 +14,33 @@ const ENC_LABELS = {
   rsa2048: 'RSA-2048',
 };
 
+/* ── Stat icons (inline SVG, 18×18) ──────────────────── */
+const IconMsg     = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>;
+const IconRoute   = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="17 3 21 7 17 11"/><path d="M3 11V7a4 4 0 0 1 4-4h14"/><polyline points="7 21 3 17 7 13"/><path d="M21 13v4a4 4 0 0 1-4 4H3"/></svg>;
+const IconLatency = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>;
+const IconShield  = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>;
+const IconNodes   = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><circle cx="5" cy="19" r="3"/><line x1="12" y1="8" x2="5" y2="16"/><line x1="12" y1="8" x2="19" y2="16"/><line x1="5" y1="19" x2="19" y2="19"/></svg>;
+const IconLogin   = () => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>;
+
+/* ── Stat data ────────────────────────────────────────── */
+const STATS = [
+  { Icon: IconMsg,     label: 'Messages Sent',  value: '1,247',   accent: 'var(--accent-secondary)' },
+  { Icon: IconRoute,   label: 'Routes Created', value: '38',      accent: 'var(--accent-primary)'   },
+  { Icon: IconLatency, label: 'Avg Latency',    value: '94ms',    accent: 'var(--accent-tertiary)'  },
+  { Icon: IconShield,  label: 'Privacy Score',  value: '97.3%',   accent: 'var(--accent-secondary)' },
+  { Icon: IconNodes,   label: 'Nodes Used',     value: '14',      accent: 'var(--accent-primary)'   },
+  { Icon: IconLogin,   label: 'Last Login',     value: 'Just now',accent: 'var(--accent-tertiary)'  },
+];
+
 /* ── Info row ─────────────────────────────────────────── */
-function InfoRow({ label, value }) {
+function InfoRow({ label, value, last }) {
   return (
     <div style={{
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
       padding: '10px 0',
-      borderBottom: '1px solid var(--accent-dim)',
+      borderBottom: last ? 'none' : '1px solid var(--accent-dim)',
     }}>
       <span style={{
         fontFamily: 'var(--mono)',
@@ -46,14 +65,92 @@ function InfoRow({ label, value }) {
   );
 }
 
+/* ── Stat card ────────────────────────────────────────── */
+function StatCard({ Icon, label, value, accent }) {
+  const [hovered, setHovered] = useState(false);
+  return (
+    <div
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      style={{
+        background: 'rgba(8, 6, 20, 0.82)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
+        border: `1px solid ${hovered ? accent : 'var(--border-accent)'}`,
+        borderRadius: '12px',
+        padding: '20px 22px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '10px',
+        position: 'relative',
+        overflow: 'hidden',
+        cursor: 'default',
+        transform: hovered ? 'scale(1.02)' : 'scale(1)',
+        boxShadow: hovered
+          ? `0 8px 28px var(--accent-dim), 0 0 0 1px ${accent}`
+          : '0 2px 10px rgba(0,0,0,0.35)',
+        transition: 'transform var(--transition-speed), box-shadow var(--transition-speed), border-color var(--transition-speed)',
+      }}
+    >
+      {/* Top shimmer line — accent-colored */}
+      <div style={{
+        position: 'absolute',
+        top: 0, left: 0, right: 0,
+        height: '2px',
+        borderRadius: '12px 12px 0 0',
+        background: `linear-gradient(90deg, transparent, ${accent}, transparent)`,
+        opacity: hovered ? 1 : 0.5,
+        transition: 'opacity var(--transition-speed)',
+      }} />
+
+      {/* Icon */}
+      <span style={{
+        color: accent,
+        display: 'flex',
+        filter: `drop-shadow(0 0 5px ${accent})`,
+        opacity: hovered ? 1 : 0.75,
+        transition: 'opacity var(--transition-speed)',
+      }}>
+        <Icon />
+      </span>
+
+      {/* Value */}
+      <span style={{
+        fontFamily: 'var(--mono)',
+        fontSize: '26px',
+        fontWeight: 700,
+        color: 'var(--text-bright)',
+        letterSpacing: '-0.5px',
+        lineHeight: 1,
+        textShadow: hovered ? `0 0 18px ${accent}` : 'none',
+        transition: 'text-shadow var(--transition-speed)',
+      }}>
+        {value}
+      </span>
+
+      {/* Label */}
+      <span style={{
+        fontFamily: 'var(--mono)',
+        fontSize: '8.5px',
+        fontWeight: 700,
+        color: 'var(--text-muted)',
+        letterSpacing: '0.14em',
+        textTransform: 'uppercase',
+      }}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
 /* ── Main ─────────────────────────────────────────────── */
 export default function Profile() {
   const { settings } = useSettings();
 
   const initial      = (settings.username ?? 'U')[0].toUpperCase();
-  const themeLabel   = THEME_LABELS[settings.theme]              ?? 'Cyber Purple';
-  const encLabel     = ENC_LABELS[settings.encryptionStrength]   ?? 'AES-256';
-  const timeoutLabel = settings.sessionTimeout                   ?? '30min';
+  const themeLabel   = THEME_LABELS[settings.theme]             ?? 'Cyber Purple';
+  const encLabel     = ENC_LABELS[settings.encryptionStrength]  ?? 'AES-256';
+  const timeoutLabel = settings.sessionTimeout                  ?? '30min';
 
   return (
     <div className="profile-page" style={{
@@ -72,7 +169,7 @@ export default function Profile() {
         gap: '28px',
       }}>
 
-        {/* Page heading */}
+        {/* ── Page heading ────────────────────────────── */}
         <div style={{ marginBottom: '4px' }}>
           <h1 style={{
             fontFamily: 'var(--mono)',
@@ -128,7 +225,6 @@ export default function Profile() {
             gap: '20px',
             marginBottom: '24px',
           }}>
-
             {/* Avatar circle */}
             <div style={{
               width: '68px',
@@ -183,7 +279,6 @@ export default function Profile() {
                 textTransform: 'uppercase',
                 alignSelf: 'flex-start',
               }}>
-                {/* Status dot */}
                 <span style={{
                   width: '5px',
                   height: '5px',
@@ -198,21 +293,56 @@ export default function Profile() {
           </div>
 
           {/* Divider */}
-          <div style={{
-            height: '1px',
-            background: 'var(--accent-dim)',
-            marginBottom: '4px',
-          }} />
+          <div style={{ height: '1px', background: 'var(--accent-dim)', marginBottom: '4px' }} />
 
           {/* Info rows */}
           <InfoRow label="Member Since"    value="June 2026"   />
-          <InfoRow label="Encryption"      value={encLabel}     />
-          <InfoRow label="Session Timeout" value={timeoutLabel} />
-          <div style={{ borderBottom: 'none' }}>
-            <InfoRow label="Theme" value={themeLabel} />
+          <InfoRow label="Encryption"      value={encLabel}    />
+          <InfoRow label="Session Timeout" value={timeoutLabel}/>
+          <InfoRow label="Theme"           value={themeLabel}  last />
+        </div>
+
+        {/* ── Statistics section ──────────────────────── */}
+        <div>
+          {/* Section heading */}
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '10px',
+            marginBottom: '16px',
+          }}>
+            <div style={{
+              width: '3px',
+              height: '14px',
+              borderRadius: '3px',
+              background: 'var(--accent-secondary)',
+              boxShadow: '0 0 8px var(--accent-secondary)',
+              flexShrink: 0,
+            }} />
+            <span style={{
+              fontFamily: 'var(--mono)',
+              fontSize: '10px',
+              fontWeight: 700,
+              color: 'var(--text-muted)',
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+            }}>
+              Statistics
+            </span>
           </div>
 
+          {/* 2×3 grid */}
+          <div style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, minmax(150px, 200px))',
+            gap: '12px',
+          }}>
+            {STATS.map(({ Icon, label, value, accent }) => (
+              <StatCard key={label} Icon={Icon} label={label} value={value} accent={accent} />
+            ))}
+          </div>
         </div>
+
       </main>
     </div>
   );
