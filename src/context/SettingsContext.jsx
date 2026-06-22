@@ -11,7 +11,7 @@ import { createContext, useContext, useState, useEffect, useCallback } from 'rea
 /* ─────────────────────────────────────────────────────────
    STORAGE
 ───────────────────────────────────────────────────────── */
-const STORAGE_KEY = 'anonchat_settings_v3';
+const STORAGE_KEY = 'ondrix_settings_v3';
 
 export const DEFAULTS = {
   /* ── appearance ── */

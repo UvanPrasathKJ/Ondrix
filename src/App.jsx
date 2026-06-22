@@ -6,6 +6,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Chat     from './pages/Chat';
 import Settings from './pages/Settings';
+import Profile  from './pages/Profile';
 
 // Lazy-load the heavy React Flow page
 const NetworkMonitor = lazy(() => import('./pages/NetworkMonitor'));
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/dashboard" element={<Dashboard />} />
           <Route path="/chat"     element={<Chat />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/profile"  element={<Profile />} />
           <Route path="/network"  element={
             <Suspense fallback={NMFallback}>
               <NetworkMonitor />

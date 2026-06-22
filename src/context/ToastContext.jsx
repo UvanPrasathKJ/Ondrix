@@ -105,8 +105,8 @@ export function ToastProvider({ children }) {
       const { toastType, title, message } = e.detail ?? {};
       addToast({ type: toastType ?? 'info', title, message });
     }
-    window.addEventListener('anonchat:toast', handleGlobal);
-    return () => window.removeEventListener('anonchat:toast', handleGlobal);
+    window.addEventListener('ondrix:toast', handleGlobal);
+    return () => window.removeEventListener('ondrix:toast', handleGlobal);
   }, [addToast]);
 
   return (

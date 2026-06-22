@@ -58,11 +58,20 @@ const IconSettings = () => (
   </svg>
 );
 
+const IconUser = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+    <circle cx="12" cy="7" r="4"/>
+  </svg>
+);
+
 const NAV_ITEMS = [
   { Icon: IconGrid,     label: 'Dashboard',   to: '/dashboard' },
   { Icon: IconChat,     label: 'Secure Chat', to: '/chat'      },
   { Icon: IconNetwork,  label: 'Network',     to: '/network'   },
   { Icon: IconSettings, label: 'Settings',    to: '/settings'  },
+  { Icon: IconUser,     label: 'Profile',     to: '/profile'   },
 ];
 
 const itemVariants = {
