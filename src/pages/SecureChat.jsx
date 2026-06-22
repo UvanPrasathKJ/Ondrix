@@ -98,6 +98,25 @@ const IconReply = () => (
     <path d="M20 18v-2a4 4 0 0 0-4-4H4"/>
   </svg>
 );
+const IconCopy = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2.2"
+    strokeLinecap="round" strokeLinejoin="round">
+    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+  </svg>
+);
+const IconTrash = () => (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" strokeWidth="2.2"
+    strokeLinecap="round" strokeLinejoin="round">
+    <polyline points="3 6 5 6 21 6"/>
+    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+    <path d="M10 11v6"/>
+    <path d="M14 11v6"/>
+    <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>
+  </svg>
+);
 const IconShieldFill = () => (
   <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor">
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
@@ -526,20 +545,15 @@ function ContactItem({ contact, active, onClick }) {
   );
 }
 
-function MessageRow({ msg, prevMsg, contact, onInspect, onPin, onReply }) {
+function MessageRow({ msg, prevMsg, contact, allMessages, onInspect, onPin, onReply, onCopy, onDelete }) {
   const isOut       = msg.from === 'me';
   const consecutive = prevMsg && prevMsg.from === msg.from;
+  const [hovered, setHovered] = useState(false);
 
-  function handleContextMenu(e) {
-    e.preventDefault();
-    // Cycle: no action → reply → pin → clear, based on which modifier-less right-click gesture
-    // Simple split: right-click without Shift → reply; with Shift → pin
-    if (e.shiftKey) {
-      onPin(msg);
-    } else {
-      onReply(msg);
-    }
-  }
+  // Resolve the original quoted message from replyToId
+  const quotedMsg = msg.replyToId != null
+    ? (allMessages ?? []).find((m) => m.id === msg.replyToId) ?? null
+    : null;
 
   return (
     <motion.div
@@ -547,28 +561,110 @@ function MessageRow({ msg, prevMsg, contact, onInspect, onPin, onReply }) {
       initial={{ opacity: 0, y: 12, scale: 0.97 }}
       animate={{ opacity: 1, y: 0,  scale: 1 }}
       transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
+      {/* Mini avatar — incoming only */}
       {!isOut && (
         <div className="message-row-avatar" style={{ backgroundColor: contact.color }}>
           {contact.initials}
         </div>
       )}
-      <div className="message-group">
+
+      {/* Bubble + meta wrapper — position:relative to anchor the action menu */}
+      <div className="message-group" style={{ position: 'relative' }}>
+
+        {/* ── Hover action menu ──────────────────────────
+            Glass pill: Reply · Copy · Pin · Delete
+            Floats above the bubble, opposite to bubble side.
+        ───────────────────────────────────────────────── */}
+        <AnimatePresence>
+          {hovered && (
+            <motion.div
+              className={`msg-action-menu ${isOut ? 'msg-action-menu--out' : 'msg-action-menu--in'}`}
+              role="toolbar"
+              aria-label="Message actions"
+              initial={{ opacity: 0, y: 4, scale: 0.94 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 4, scale: 0.94 }}
+              transition={{ duration: 0.15, ease: 'easeOut' }}
+            >
+              <button
+                className="msg-action-btn"
+                aria-label="Reply to message"
+                title="Reply"
+                onClick={(e) => { e.stopPropagation(); onReply(msg); }}
+              >
+                <IconReply />
+              </button>
+              <button
+                className="msg-action-btn"
+                aria-label="Copy message text"
+                title="Copy"
+                onClick={(e) => { e.stopPropagation(); onCopy(msg); }}
+              >
+                <IconCopy />
+              </button>
+              <button
+                className="msg-action-btn"
+                aria-label="Pin message"
+                title="Pin"
+                onClick={(e) => { e.stopPropagation(); onPin(msg); }}
+              >
+                <IconPin />
+              </button>
+              <button
+                className="msg-action-btn msg-action-btn--danger"
+                aria-label="Delete message"
+                title="Delete"
+                onClick={(e) => { e.stopPropagation(); onDelete(msg); }}
+              >
+                <IconTrash />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* ── Bubble ─────────────────────────────────── */}
         <div
           className="message-bubble"
           onClick={() => onInspect(msg)}
-          onContextMenu={handleContextMenu}
-          title="Click: inspect route · Right-click: reply · Shift+right-click: pin"
+          title="Click to inspect route"
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && onInspect(msg)}
           aria-label="Inspect message route"
         >
+          {/* ── Inline reply-to preview ──────────────
+              Rendered only when this message is a reply.
+              Semi-transparent mini-bubble above the text.
+          ─────────────────────────────────────────────── */}
+          {quotedMsg && (
+            <div
+              className={`msg-reply-preview ${isOut ? 'msg-reply-preview--out' : 'msg-reply-preview--in'}`}
+              aria-label="Quoted message"
+            >
+              <span className="msg-reply-preview__sender">
+                {quotedMsg.from === 'me' ? 'You' : contact.name}
+              </span>
+              <span className="msg-reply-preview__text">
+                {quotedMsg.text.length > 60
+                  ? quotedMsg.text.slice(0, 60) + '…'
+                  : quotedMsg.text}
+              </span>
+            </div>
+          )}
+
           {msg.text}
+
+          {/* Inline timestamp anchored to the bottom-right of the bubble text */}
+          <span className="message-bubble-ts" aria-hidden="true">{msg.time}</span>
+
           <span className="message-bubble-hint">🔍</span>
         </div>
+
+        {/* ── Meta row (lock + read receipt) ─────────── */}
         <div className="message-meta">
-          <span className="message-time">{msg.time}</span>
           <span className="message-lock" aria-label="End-to-end encrypted"><IconLock /></span>
           {isOut && <span className="message-status">✓✓</span>}
         </div>
@@ -602,6 +698,21 @@ function SecureChat() {
   const pinMessage     = useCallback((msg) => setPinnedMessage(msg), []);
   const replyToMessage = useCallback((msg) => { setReplyingTo(msg); inputRef.current?.focus(); }, []);
 
+  const copyMessage = useCallback((msg) => {
+    navigator.clipboard.writeText(msg.text).then(() => {
+      fireNotification('success', 'Message copied to clipboard');
+    }).catch(() => {
+      fireNotification('error', 'Copy failed');
+    });
+  }, []);
+
+  const deleteMessage = useCallback((msg) => {
+    setMessages((prev) => ({
+      ...prev,
+      [activeId]: (prev[activeId] ?? []).filter((m) => m.id !== msg.id),
+    }));
+  }, [activeId]);
+
   const activeContact = CONTACTS.find((c) => c.id === activeId);
   const thread        = messages[activeId] ?? [];
 
@@ -621,6 +732,48 @@ function SecureChat() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [thread, isTyping]);
+
+  /* ── Ambient typing simulation ─────────────────────
+     Randomly shows the typing indicator for online contacts
+     every 4–9 seconds while not already replying.        */
+  useEffect(() => {
+    const contact = CONTACTS.find((c) => c.id === activeId);
+    // Only simulate for online contacts
+    if (!contact || contact.status !== 'online') return;
+
+    let cancelled = false;
+
+    function scheduleNext() {
+      if (cancelled) return;
+      // Random delay 4–9 seconds between typing bursts
+      const delay = 4000 + Math.random() * 5000;
+      const timer = setTimeout(() => {
+        if (cancelled) return;
+        setIsTyping(true);
+        // Show dots for 1.5–3 seconds then hide
+        const showFor = 1500 + Math.random() * 1500;
+        const hideTimer = setTimeout(() => {
+          if (cancelled) return;
+          setIsTyping(false);
+          scheduleNext();
+        }, showFor);
+        // Store hide timer so we can cancel it
+        typingTimer._ambientHide = hideTimer;
+      }, delay);
+      typingTimer._ambient = timer;
+    }
+
+    scheduleNext();
+
+    return () => {
+      cancelled = true;
+      clearTimeout(typingTimer._ambient);
+      clearTimeout(typingTimer._ambientHide);
+      setIsTyping(false);
+    };
+  // Re-run when the active contact changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId]);
 
   /* Simulated reply */
   function simulateReply(cid) {
@@ -642,9 +795,18 @@ function SecureChat() {
     const text = draft.trim();
     if (!text) return;
     const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const newMsg = {
+      id: uid(),
+      from: 'me',
+      text,
+      time: now,
+      date: 'Today',
+      // Attach reply reference when replying to a message
+      ...(replyingTo ? { replyToId: replyingTo.id } : {}),
+    };
     setMessages((prev) => ({
       ...prev,
-      [activeId]: [...(prev[activeId] ?? []), { id: uid(), from: 'me', text, time: now, date: 'Today' }],
+      [activeId]: [...(prev[activeId] ?? []), newMsg],
     }));
     setDraft('');
     setReplyingTo(null);
@@ -694,9 +856,12 @@ function SecureChat() {
           msg={msg}
           prevMsg={displayedMessages[i - 1] ?? null}
           contact={activeContact}
+          allMessages={thread}
           onInspect={openInspector}
           onPin={pinMessage}
           onReply={replyToMessage}
+          onCopy={copyMessage}
+          onDelete={deleteMessage}
         />
       );
     });
@@ -935,10 +1100,10 @@ function SecureChat() {
                 >
                   {activeContact.initials}
                 </div>
-                <div className="typing-indicator">
-                  <div className="typing-dots">
-                    <span /><span /><span />
-                  </div>
+                <div className="sc-typing-bubble" aria-label={`${activeContact.name} is typing`} aria-live="polite">
+                  <span className="sc-typing-dot" />
+                  <span className="sc-typing-dot" />
+                  <span className="sc-typing-dot" />
                 </div>
               </motion.div>
             )}
