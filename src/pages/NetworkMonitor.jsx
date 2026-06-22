@@ -143,7 +143,7 @@ function buildRoute(hopCount = 6) {
 }
 
 /* ── Graph builder ─────────────────────────────────────── */
-function buildGraph(route) {
+function buildGraph(route, dotFlowDuration = '2.20') {
   const activePath = route ? route.path : DEFAULT_PATH;
   const activeSet  = new Set(activePath);
 
@@ -185,6 +185,7 @@ function buildGraph(route) {
   const routeEdges = activePath.slice(0, -1).map((src, i) => ({
     id: `e${i}`, source: src, target: activePath[i + 1],
     type: 'activeEdge', zIndex: 20,
+    data: { dotFlowDuration },
     markerEnd: {type: MarkerType.ArrowClosed, color: '#22d3ee', width: 11, height: 11},
   }));
 
@@ -201,8 +202,9 @@ function BgEdge({sourceX, sourceY, targetX, targetY, sourcePosition, targetPosit
   return <path d={d} fill="none" stroke="rgba(20,40,120,0.12)" strokeWidth={1} strokeLinecap="round"/>;
 }
 
-function ActiveEdge({sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, markerEnd}) {
+function ActiveEdge({sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, markerEnd, data}) {
   const [d] = getBezierPath({sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition});
+  const dotFlowDuration = data?.dotFlowDuration ?? '2.20';
   return (
     <g style={{overflow:'visible'}}>
       {/* Subtle glow underlayer — keep it thin, not a neon tube */}
@@ -215,7 +217,7 @@ function ActiveEdge({sourceX, sourceY, targetX, targetY, sourcePosition, targetP
         strokeDasharray="4 6"
         markerEnd={markerEnd}
         style={{
-          animation: 'nm-dot-flow 2.2s linear infinite',
+          animation: `nm-dot-flow ${dotFlowDuration}s linear infinite`,
           filter: 'drop-shadow(0 0 2px rgba(34,211,238,0.7))',
         }}
       />
@@ -364,6 +366,10 @@ export default function NetworkMonitor() {
   const simulationMode = settings.simulationMode;
   const hopCount       = settings.hopCount;
   const encLabel       = settings.encryptionStrength === 'rsa2048' ? 'RSA-2048' : 'AES-256';
+  const animationSpeed = settings.animationSpeed;
+  const speedMultiplier =
+    animationSpeed === 'slow' ? 2.5 :
+    animationSpeed === 'fast' ? 0.4 : 1;
 
   const [simRunning,   setSimRunning]   = useState(false);
   const [currentRoute, setCurrentRoute] = useState(null);
@@ -376,15 +382,24 @@ export default function NetworkMonitor() {
     successRate:'—', connections:'—', packetsSent:0, routeLifetime:'—',
   });
 
-  const {nodes:iN, edges:iE} = useMemo(() => buildGraph(null), []);
+  const {nodes:iN, edges:iE} = useMemo(() => buildGraph(null, '2.20'), []);
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState(iN);
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState(iE);
 
   const syncGraph = useCallback((route, loads) => {
-    const {nodes, edges} = buildGraph(route);
+    const dotFlowDuration = (2.2 * speedMultiplier).toFixed(2);
+    const {nodes, edges} = buildGraph(route, dotFlowDuration);
     setRfNodes(nodes.map(n => ({...n, data:{...n.data, load: loads[n.id] ?? n.data.load}})));
     setRfEdges(edges);
-  }, [setRfNodes, setRfEdges]);
+  }, [setRfNodes, setRfEdges, speedMultiplier]);
+
+  // Re-sync edges when speed changes so dot-flow duration updates immediately
+  useEffect(() => {
+    const dotFlowDuration = (2.2 * speedMultiplier).toFixed(2);
+    setRfEdges(prev => prev.map(e =>
+      e.type === 'activeEdge' ? {...e, data: {...(e.data ?? {}), dotFlowDuration}} : e
+    ));
+  }, [speedMultiplier, setRfEdges]);
 
   const generateRoute = useCallback(() => {
     const route = buildRoute(hopCount);
@@ -432,9 +447,9 @@ export default function NetworkMonitor() {
   // Auto-route: only when simulationMode === 'auto'
   useEffect(() => {
     if (!simRunning || simulationMode !== 'auto') return;
-    const iv = setInterval(() => { generateRoute(); }, 6000);
+    const iv = setInterval(() => { generateRoute(); }, Math.round(6000 * speedMultiplier));
     return () => clearInterval(iv);
-  }, [simRunning, simulationMode, generateRoute]);
+  }, [simRunning, simulationMode, animationSpeed, generateRoute]);
 
   // Load ticker + node-offline notification
   useEffect(() => {
@@ -449,9 +464,9 @@ export default function NetworkMonitor() {
         const offId = RTX_IDS[ri(0, RTX_IDS.length-1)];
         fireNotification('nodeOffline', NODE_META[offId]?.name ?? offId);
       }
-    }, 1800);
+    }, Math.round(1800 * speedMultiplier));
     return () => clearInterval(iv);
-  }, [simRunning, setRfNodes]);
+  }, [simRunning, animationSpeed, setRfNodes]);
 
   const onNodeClick = useCallback((_, node) => {
     const m = NODE_META[node.id];
@@ -565,7 +580,7 @@ export default function NetworkMonitor() {
                           className={`nm-hist-item${isActive?' nm-hist-item--active':''}`}
                           onClick={()=>replayHistoryRoute(entry)}
                           initial={{opacity:0,x:18}} animate={{opacity:1,x:0}} exit={{opacity:0,x:-12}}
-                          transition={{duration:0.22,delay:idx<5?idx*0.04:0}} layout
+                          transition={{duration:0.22 * (1 / speedMultiplier),delay:idx<5?idx*(0.04 * (1 / speedMultiplier)):0}} layout
                           aria-label={`Replay route ${entry.id}`} aria-pressed={isActive}>
                           {isActive&&<motion.span className="nm-hist-item__glow" layoutId="hist-glow"
                             transition={{type:'spring',stiffness:400,damping:28}}/>}
