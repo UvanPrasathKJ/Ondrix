@@ -1,16 +1,42 @@
-# React + Vite
+# Ondrix
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A secure, anonymous messaging network with real-time routing visualization built with React + Vite.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Secure Chat** — end-to-end encrypted messaging with per-message route inspection
+- **Network Monitor** — live visualization of relay nodes, routing paths, and latency metrics
+- **Dashboard** — command center overview with stats, active routes, and activity feed
+- **Settings** — theme selection, simulation controls, encryption options, and notification toggles
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- [React 19](https://react.dev/) + [Vite 8](https://vite.dev/)
+- [Framer Motion](https://www.framer.com/motion/) for animations
+- [@xyflow/react](https://reactflow.dev/) for network graph visualization
+- [React Router v6](https://reactrouter.com/)
 
-## Expanding the ESLint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+## Project Structure
+
+```
+src/
+  components/   # Sidebar
+  context/      # SettingsContext, ToastContext
+  pages/        # Dashboard, Chat, NetworkMonitor, Settings, Login, Register
+  services/     # API and auth services
+  styles/       # Per-page and global CSS
+```

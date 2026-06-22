@@ -226,7 +226,7 @@ function Login() {
 
         {/* Divider */}
         <div className="login-divider">
-          <span>AnonChat v2.0</span>
+          <span>Ondrix v2.0</span>
         </div>
 
         {/* Footer */}

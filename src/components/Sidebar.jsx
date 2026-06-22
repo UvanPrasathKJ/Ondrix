@@ -91,7 +91,7 @@ function Sidebar() {
         <div className="app-sidebar-logo-icon">🔐</div>
 
         <div className="sidebar-brand">
-          <span className="app-sidebar-logo-text">AnonChat</span>
+          <span className="app-sidebar-logo-text">Ondrix</span>
           <span className="app-sidebar-logo-tag">v2.0 // secure</span>
         </div>
 

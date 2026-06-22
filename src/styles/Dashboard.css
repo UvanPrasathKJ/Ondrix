@@ -21,10 +21,10 @@
   overflow: auto;
   /* Fine grid texture for "network monitoring" feel */
   background-image:
-    linear-gradient(rgba(99, 60, 200, 0.028) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 60, 200, 0.028) 1px, transparent 1px),
-    linear-gradient(rgba(34, 211, 238, 0.012) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.012) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(rgba(255, 255, 255, 0.012) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.012) 1px, transparent 1px);
   background-size: 40px 40px, 40px 40px, 8px 8px, 8px 8px;
 }
 
@@ -37,7 +37,7 @@
   background: rgba(6, 6, 14, 0.75);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid rgba(139, 92, 246, 0.1);
+  border-bottom: 1px solid var(--accent-dim);
   position: sticky;
   top: 0;
   z-index: 5;
@@ -70,8 +70,8 @@
   font-size: 11px;
   color: var(--text-muted);
   letter-spacing: 0.1em;
-  background: rgba(139, 92, 246, 0.06);
-  border: 1px solid rgba(139, 92, 246, 0.1);
+  background: var(--accent-dim);
+  border: 1px solid var(--accent-dim);
   border-radius: 6px;
   padding: 4px 10px;
 }
@@ -117,7 +117,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--r-lg);
-  border: 1px solid rgba(139, 92, 246, 0.25);
+  border: 1px solid var(--border-accent);
   padding: 30px 36px;
   display: flex;
   align-items: center;
@@ -142,8 +142,8 @@
   height: 1px;
   background: linear-gradient(90deg,
     transparent 0%,
-    rgba(139, 92, 246, 0.8) 30%,
-    rgba(167, 139, 250, 0.5) 60%,
+    var(--accent-primary) 30%,
+    var(--accent-tertiary) 60%,
     transparent 100%);
 }
 
@@ -154,7 +154,7 @@
   right: 0; top: 0; bottom: 0;
   width: 55%;
   background: radial-gradient(ellipse at 80% 50%,
-    rgba(139, 92, 246, 0.18) 0%,
+    var(--border-accent) 0%,
     rgba(76, 29, 149, 0.08) 50%,
     transparent 75%);
   pointer-events: none;
@@ -171,7 +171,7 @@
   color: var(--text-bright);
   margin-bottom: 10px;
   letter-spacing: -0.4px;
-  text-shadow: 0 0 20px rgba(139, 92, 246, 0.4);
+  text-shadow: 0 0 20px var(--accent-glow);
 }
 .welcome-text p {
   font-size: 13px;
@@ -203,12 +203,12 @@
 }
 /* SVG node dots */
 .net-node {
-  fill: rgba(139, 92, 246, 0.7);
-  filter: drop-shadow(0 0 4px rgba(139, 92, 246, 0.8));
+  fill: var(--accent-primary);
+  filter: drop-shadow(0 0 4px var(--accent-primary));
 }
 .net-node.cyan {
-  fill: rgba(34, 211, 238, 0.7);
-  filter: drop-shadow(0 0 4px rgba(34, 211, 238, 0.8));
+  fill: var(--accent-secondary);
+  filter: drop-shadow(0 0 4px var(--accent-secondary));
 }
 .net-node.green {
   fill: rgba(16, 185, 129, 0.6);
@@ -216,14 +216,14 @@
 }
 /* SVG edges */
 .net-edge {
-  stroke: rgba(139, 92, 246, 0.2);
+  stroke: var(--border-accent);
   stroke-width: 1;
   fill: none;
   stroke-dasharray: 4 4;
   animation: dash-flow 3s linear infinite;
 }
 .net-edge.cyan {
-  stroke: rgba(34, 211, 238, 0.18);
+  stroke: var(--border-accent);
   animation-duration: 2.5s;
 }
 @keyframes dash-flow {
@@ -233,14 +233,14 @@
 /* Pulse rings on nodes */
 .net-pulse {
   fill: none;
-  stroke: rgba(139, 92, 246, 0.3);
+  stroke: var(--accent-glow);
   stroke-width: 1;
   animation: node-pulse 2.5s ease-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
 .net-pulse.cyan {
-  stroke: rgba(34, 211, 238, 0.3);
+  stroke: var(--accent-glow);
   animation-delay: 0.8s;
 }
 .net-pulse.green {
@@ -287,14 +287,14 @@
 }
 /* Card 0 — Total Messages — CYAN top border */
 .stat-card.accent-cyan::before {
-  background: linear-gradient(90deg, transparent, var(--cyan), rgba(34,211,238,0.4), transparent);
-  box-shadow: 0 1px 8px rgba(34, 211, 238, 0.4);
+  background: linear-gradient(90deg, transparent, var(--cyan), var(--accent-glow), transparent);
+  box-shadow: 0 1px 8px var(--accent-glow);
   opacity: 0.85;
 }
 /* Card 1 — Active Routes — PURPLE top border */
 .stat-card.accent-purple::before {
-  background: linear-gradient(90deg, transparent, var(--purple), rgba(139,92,246,0.4), transparent);
-  box-shadow: 0 1px 8px rgba(139, 92, 246, 0.4);
+  background: linear-gradient(90deg, transparent, var(--purple), var(--accent-glow), transparent);
+  box-shadow: 0 1px 8px var(--accent-glow);
   opacity: 0.85;
 }
 /* Card 2 — Online Nodes — GREEN top border */
@@ -306,13 +306,13 @@
 
 /* Hover: card lifts + colour-matched glow */
 .stat-card.accent-cyan:hover {
-  border-color: rgba(34, 211, 238, 0.2);
-  box-shadow: 0 8px 32px rgba(34, 211, 238, 0.1), 0 0 0 1px rgba(34,211,238,0.1);
+  border-color: var(--border-accent);
+  box-shadow: 0 8px 32px var(--accent-dim), 0 0 0 1px var(--accent-dim);
   transform: translateY(-3px);
 }
 .stat-card.accent-purple:hover {
-  border-color: rgba(139, 92, 246, 0.22);
-  box-shadow: 0 8px 32px rgba(139, 92, 246, 0.12), 0 0 0 1px rgba(139,92,246,0.1);
+  border-color: var(--border-accent);
+  box-shadow: 0 8px 32px var(--accent-dim), 0 0 0 1px var(--accent-dim);
   transform: translateY(-3px);
 }
 .stat-card.accent-green:hover {
@@ -347,9 +347,9 @@
   justify-content: center;
   flex-shrink: 0;
 }
-.stat-icon-badge.cyan   { background: rgba(34,211,238,0.1);  box-shadow: 0 0 10px rgba(34,211,238,0.15); }
-.stat-icon-badge.purple { background: rgba(139,92,246,0.1);  box-shadow: 0 0 10px rgba(139,92,246,0.15); }
-.stat-icon-badge.green  { background: rgba(16,185,129,0.1);  box-shadow: 0 0 10px rgba(16,185,129,0.15); }
+.stat-icon-badge.cyan   { background: var(--accent-dim); box-shadow: 0 0 10px var(--accent-dim); }
+.stat-icon-badge.purple { background: var(--accent-dim); box-shadow: 0 0 10px var(--accent-dim); }
+.stat-icon-badge.green  { background: rgba(16,185,129,0.1); box-shadow: 0 0 10px rgba(16,185,129,0.15); }
 .stat-icon-badge svg    { width: 16px; height: 16px; }
 
 /* Large monospace number */
@@ -360,10 +360,9 @@
   color: var(--text-bright);
   letter-spacing: -2px;
   line-height: 1;
-  /* Subtle colour tint per variant */
 }
-.stat-card.accent-cyan   .stat-value { text-shadow: 0 0 20px rgba(34,211,238,0.2); }
-.stat-card.accent-purple .stat-value { text-shadow: 0 0 20px rgba(139,92,246,0.2); }
+.stat-card.accent-cyan   .stat-value { text-shadow: 0 0 20px var(--border-accent); }
+.stat-card.accent-purple .stat-value { text-shadow: 0 0 20px var(--border-accent); }
 .stat-card.accent-green  .stat-value { text-shadow: 0 0 20px rgba(16,185,129,0.2); }
 
 /* Trend + sub row */
@@ -437,8 +436,8 @@
   cursor: default;
 }
 .route-card:hover {
-  border-color: rgba(34, 211, 238, 0.2);
-  box-shadow: 0 6px 24px rgba(34, 211, 238, 0.07);
+  border-color: var(--border-accent);
+  box-shadow: 0 6px 24px var(--accent-dim);
   transform: translateY(-2px);
 }
 .route-id {
@@ -469,7 +468,7 @@
 .route-badge.inactive { background: rgba(255,255,255,0.03); color: var(--text-muted);  border: 1px solid rgba(255,255,255,0.06);}
 .route-traffic-label  { font-family: var(--mono); font-size: 9px; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
 .route-traffic-bar    { height: 3px; border-radius: 3px; background: rgba(255,255,255,0.04); overflow: hidden; }
-.route-traffic-fill   { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--cyan), var(--purple)); box-shadow: 0 0 6px rgba(34,211,238,0.3); }
+.route-traffic-fill   { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--cyan), var(--purple)); box-shadow: 0 0 6px var(--accent-glow); }
 .route-hops           { font-family: var(--mono); font-size: 10px; color: var(--text-muted); margin-top: 8px; }
 
 /* ════════════════════════════════════════════════════════
@@ -489,7 +488,7 @@
   align-items: center;
   gap: 14px;
   padding: 14px 22px;
-  border-bottom: 1px solid rgba(139, 92, 246, 0.06);
+  border-bottom: 1px solid var(--accent-dim);
   transition: background 0.18s;
   position: relative;
   overflow: hidden;
@@ -498,7 +497,7 @@
 
 /* Odd rows slightly lighter */
 .activity-item:nth-child(odd) {
-  background: rgba(139, 92, 246, 0.025);
+  background: var(--accent-dim);
 }
 .activity-item:nth-child(even) {
   background: rgba(6, 6, 14, 0.4);
@@ -510,11 +509,11 @@
   position: absolute;
   left: 0; top: 0; bottom: 0;
   width: 0;
-  background: linear-gradient(90deg, rgba(139,92,246,0.09), transparent);
+  background: linear-gradient(90deg, var(--accent-dim), transparent);
   transition: width 0.25s ease;
 }
 .activity-item:hover::before { width: 100%; }
-.activity-item:hover { background: rgba(139, 92, 246, 0.06) !important; }
+.activity-item:hover { background: var(--accent-dim) !important; }
 
 /* ── Avatar with glowing status ring ─────────────────── */
 .activity-avatar-wrap {
@@ -597,10 +596,10 @@
 
 /* Sent — purple pill */
 .activity-tag.sent {
-  background: rgba(139, 92, 246, 0.14);
+  background: var(--accent-dim);
   color: var(--purple-bright);
-  border: 1px solid rgba(139, 92, 246, 0.28);
-  box-shadow: 0 0 10px rgba(139, 92, 246, 0.15);
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 0 10px var(--accent-dim);
 }
 .activity-tag.sent::before {
   background: var(--purple-bright);
@@ -609,10 +608,10 @@
 
 /* Received — cyan pill */
 .activity-tag.received {
-  background: rgba(34, 211, 238, 0.1);
+  background: var(--accent-dim);
   color: var(--cyan-bright);
-  border: 1px solid rgba(34, 211, 238, 0.25);
-  box-shadow: 0 0 10px rgba(34, 211, 238, 0.12);
+  border: 1px solid var(--border-accent);
+  box-shadow: 0 0 10px var(--accent-dim);
 }
 .activity-tag.received::before {
   background: var(--cyan);
