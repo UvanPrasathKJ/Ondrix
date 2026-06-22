@@ -444,12 +444,12 @@ export default function NetworkMonitor() {
 
   const clearHistory = useCallback(() => { setHistory([]); saveHistory([]); }, []);
 
-  // Auto-route: only when simulationMode === 'auto'
+  // Auto-route: only fires in 'auto' mode; correctly clears on mode/speed/state change
   useEffect(() => {
     if (!simRunning || simulationMode !== 'auto') return;
     const iv = setInterval(() => { generateRoute(); }, Math.round(6000 * speedMultiplier));
     return () => clearInterval(iv);
-  }, [simRunning, simulationMode, animationSpeed, generateRoute]);
+  }, [simRunning, simulationMode, animationSpeed, generateRoute, speedMultiplier]);
 
   // Load ticker + node-offline notification
   useEffect(() => {
@@ -489,9 +489,18 @@ export default function NetworkMonitor() {
         <div className="nm-header">
           <div className="nm-header-left">
             <span className="nm-title">Network Monitor</span>
-            <span className={`nm-badge${simRunning?' nm-badge-active':''}`}>
-              <span className="nm-badge-dot"/>
-              {simRunning?(simulationMode==='auto'?'AUTO ROUTING':'MANUAL MODE'):'STANDBY'}
+            <span className={`nm-badge${simRunning && simulationMode === 'auto' ? ' nm-badge-active' : ''}`}
+              style={simRunning && simulationMode === 'manual' ? {
+                background: 'rgba(245,158,11,0.1)',
+                border: '1px solid rgba(245,158,11,0.32)',
+                color: '#f59e0b',
+              } : {}}>
+              <span className="nm-badge-dot"
+                style={simRunning && simulationMode === 'manual' ? {
+                  background: '#f59e0b',
+                  boxShadow: '0 0 5px #f59e0b',
+                } : {}}/>
+              {simRunning ? (simulationMode === 'auto' ? 'AUTO ROUTING' : 'MANUAL MODE') : 'STANDBY'}
             </span>
             <span style={{fontFamily:'var(--mono)',fontSize:'9px',color:'rgba(245,158,11,0.65)',
               background:'rgba(245,158,11,0.07)',border:'1px solid rgba(245,158,11,0.18)',
