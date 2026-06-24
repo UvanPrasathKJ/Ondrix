@@ -4,7 +4,7 @@ import { SettingsProvider } from './context/SettingsContext';
 import Login    from './pages/Login';
 import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
-import Chat     from './pages/Chat';
+import Chat     from './pages/SecureChat';
 import Settings from './pages/Settings';
 import Profile  from './pages/Profile';
 
