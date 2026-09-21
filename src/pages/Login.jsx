@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
+import { authAPI } from '../services/api';
 import '../styles/Login.css';
 
 /* ── Validation ───────────────────────────────────────── */
@@ -39,11 +40,13 @@ function Login() {
   const [errors,    setErrors]    = useState({});
   const [submitted, setSubmitted] = useState(false);
   const [loading,   setLoading]   = useState(false);
+  const [apiError,  setApiError]  = useState('');
 
   function handleChange(e) {
     const { name, value } = e.target;
     const updated = { ...fields, [name]: value };
     setFields(updated);
+    if (apiError) setApiError('');
     if (submitted) setErrors(validate(updated));
   }
 
@@ -54,9 +57,15 @@ function Login() {
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800)); // simulate auth
-    setLoading(false);
-    navigate('/dashboard');
+    setApiError('');
+    try {
+      await authAPI.login(fields.username, fields.password);
+      navigate('/dashboard');
+    } catch (err) {
+      setApiError(err.message ?? 'Authentication failed');
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -195,6 +204,23 @@ function Login() {
             </motion.div>
 
           </div>
+
+          {/* API / server error banner */}
+          <AnimatePresence>
+            {apiError && (
+              <motion.div
+                className="login-api-error"
+                role="alert"
+                aria-live="assertive"
+                variants={errorVariants}
+                initial="hidden"
+                animate="visible"
+                exit="exit"
+              >
+                ⚠ {apiError}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Submit */}
           <motion.button
