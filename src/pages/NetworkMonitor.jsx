@@ -34,7 +34,7 @@ function loadHistory() {
   } catch { return []; }
 }
 function saveHistory(list) {
-  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch {}
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, MAX_HISTORY))); } catch {} // eslint-disable-line no-empty
 }
 function pushHistory(list, entry) {
   const next = [entry, ...list.filter(h => h.id !== entry.id)].slice(0, MAX_HISTORY);
@@ -528,6 +528,26 @@ export default function NetworkMonitor() {
           </div>
 
           <div className="nm-panel">
+            {/* Legend */}
+            <div className="nm-section">
+              <div className="nm-section-head"><span className="nm-bar nm-bar-cyan"/>NODE LEGEND</div>
+              <div className="nm-legend">
+                {[
+                  {color:'#22d3ee', label:'User'},
+                  {color:'#f59e0b', label:'Gateway'},
+                  {color:'#22d3ee', label:'Active RTX'},
+                  {color:'#8b5cf6', label:'Idle RTX'},
+                  {color:'#34d399', label:'Destination'},
+                  {color:'rgba(255,255,255,0.18)', label:'Offline'},
+                ].map(({color, label}) => (
+                  <div key={label} className="nm-legend-item">
+                    <span className="nm-legend-dot" style={{background:color}}/>
+                    <span className="nm-legend-label">{label}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
             {/* Live Metrics */}
             <div className="nm-section">
               <div className="nm-section-head"><span className="nm-bar nm-bar-purple"/>LIVE METRICS</div>
@@ -597,7 +617,7 @@ export default function NetworkMonitor() {
                             <span className={`nm-hist-item__id${isActive?' nm-hist-item__id--active':''}`}>{entry.id}</span>
                             <span className="nm-hist-item__ts">{entry.timestamp}</span>
                           </div>
-                          <div className="nm-hist-item__meta">
+                          <div className="nm-hist-item__pills">
                             <span className="nm-hist-pill nm-hist-pill--amber">{entry.latency}ms</span>
                             <span className="nm-hist-pill nm-hist-pill--purple">{entry.hops} hops</span>
                             <span className="nm-hist-pill nm-hist-pill--cyan">{entry.successRate}</span>

@@ -1,66 +1,84 @@
-/* ── Fonts ────────────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+/* ══════════════════════════════════════════════════════════
+   GLOBAL — Ondrix Design System
+   ══════════════════════════════════════════════════════════ */
 
-/* ── Reset ────────────────────────────────────────────── */
+/* ── Fonts ─────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+/* ── Reset ─────────────────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-/* ── Design tokens ────────────────────────────────────── */
+/* ── Base Design Tokens ────────────────────────────────── */
 :root {
-  /* Base surfaces */
-  --bg-void:      #060810;
-  --bg-base:      #0a0e1a;
-  --bg-surface:   #0d1226;
-  --bg-card:      rgba(10, 14, 26, 0.80);
-  --bg-panel:     rgba(8, 12, 22, 0.90);
+  /* ── Surfaces ── */
+  --bg-void:      #080b14;
+  --bg-base:      #101522;
+  --bg-surface:   #171d2d;
+  --bg-card:      rgba(16, 21, 34, 0.80);
+  --bg-panel:     rgba(10, 14, 22, 0.90);
 
-  /* Neon accents */
+  /* ── Static palette ── */
   --purple:       #8b5cf6;
   --purple-bright:#a78bfa;
-  --purple-dim:   rgba(139, 92, 246, 0.15);
-  --purple-glow:  rgba(139, 92, 246, 0.30);
+  --purple-dim:   rgba(139, 92, 246, 0.14);
+  --purple-glow:  rgba(139, 92, 246, 0.28);
   --cyan:         #22d3ee;
   --cyan-bright:  #67e8f9;
-  --cyan-dim:     rgba(34, 211, 238, 0.12);
-  --cyan-glow:    rgba(34, 211, 238, 0.28);
+  --cyan-dim:     rgba(34, 211, 238, 0.10);
+  --cyan-glow:    rgba(34, 211, 238, 0.24);
   --green:        #10b981;
   --green-bright: #34d399;
-  --green-dim:    rgba(16, 185, 129, 0.15);
+  --green-dim:    rgba(16, 185, 129, 0.12);
   --red:          #f43f5e;
-  --red-dim:      rgba(244, 63, 94, 0.15);
+  --red-dim:      rgba(244, 63, 94, 0.14);
   --amber:        #f59e0b;
   --amber-dim:    rgba(245, 158, 11, 0.12);
 
-  /* Text */
-  --text-bright:  #f0f4ff;
-  --text-primary: #c8d3f0;
-  --text-secondary:#7c8db5;
-  --text-muted:   #3d4f72;
+  /* ── Text ── */
+  --text-bright:    #e2e8f0;
+  --text-primary:   #cbd5e1;
+  --text-secondary: #94a3b8;
+  --text-muted:     #64748b;
 
-  /* Borders */
-  --border:       rgba(139, 92, 246, 0.10);
-  --border-cyan:  rgba(34, 211, 238, 0.14);
-  --border-bright:rgba(139, 92, 246, 0.25);
+  /* ── Borders ── */
+  --border:        rgba(38, 48, 68, 0.9);
+  --border-cyan:   rgba(34, 211, 238, 0.14);
+  --border-bright: rgba(139, 92, 246, 0.25);
 
-  /* Glass */
-  --glass-bg:     rgba(8, 12, 22, 0.72);
-  --glass-blur:   blur(20px);
+  /* ── Glass ── */
+  --glass-bg:   rgba(10, 14, 22, 0.70);
+  --glass-blur: blur(20px);
 
-  /* Fonts */
+  /* ── Fonts ── */
   --font:         'Inter', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
   --mono:         'JetBrains Mono', ui-monospace, monospace;
 
-  /* Radii */
-  --r-sm: 8px;
-  --r-md: 12px;
-  --r-lg: 18px;
-  --r-xl: 24px;
+  /* ── Radii ── */
+  --r-xs:  6px;
+  --r-sm:  8px;
+  --r-md:  12px;
+  --r-lg:  16px;
+  --r-xl:  20px;
+  --r-2xl: 24px;
+
+  /* ── Spacing scale ── */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
 }
 
-/* ── Base ─────────────────────────────────────────────── */
+/* ── Base ──────────────────────────────────────────────── */
 html { scroll-behavior: smooth; }
 
 body {
   font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.6;
   background-color: var(--bg-void);
   color: var(--text-primary);
   min-height: 100vh;
@@ -69,27 +87,27 @@ body {
   overflow-x: hidden;
 }
 
-/* Ambient mesh gradient — sits behind everything */
+/* Ambient mesh gradient */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(ellipse 70% 50% at 15%  0%,  rgba(139,92,246,0.09) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 40% at 85% 100%, rgba(34,211,238,0.07) 0%, transparent 55%),
-    radial-gradient(ellipse 40% 35% at 50%  55%, rgba(16,185,129,0.04) 0%, transparent 60%);
+    radial-gradient(ellipse 65% 45% at 15%  0%,  rgba(139,92,246,0.07) 0%, transparent 55%),
+    radial-gradient(ellipse 50% 35% at 85% 100%, rgba(34,211,238,0.05) 0%, transparent 55%),
+    radial-gradient(ellipse 35% 30% at 50%  55%, rgba(16,185,129,0.03) 0%, transparent 60%);
   pointer-events: none;
   z-index: 0;
 }
 
-/* Faint grid overlay */
+/* Faint grid overlay — reduced opacity for readability */
 body::after {
   content: '';
   position: fixed;
   inset: 0;
   background-image:
-    linear-gradient(rgba(139,92,246,0.025) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(139,92,246,0.025) 1px, transparent 1px);
+    linear-gradient(rgba(139,92,246,0.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(139,92,246,0.018) 1px, transparent 1px);
   background-size: 40px 40px;
   pointer-events: none;
   z-index: 0;
@@ -97,13 +115,24 @@ body::after {
 
 #root { position: relative; z-index: 1; min-height: 100vh; }
 
-/* ── Scrollbars ───────────────────────────────────────── */
+/* ── Scrollbars ────────────────────────────────────────── */
 ::-webkit-scrollbar       { width: 4px; height: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.25); border-radius: 4px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,0.45); }
+::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.22); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(139,92,246,0.42); }
 
-/* ── Shared glass card ────────────────────────────────── */
+/* ── Browser autofill fix ──────────────────────────────── */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 100px var(--bg-surface) inset !important;
+  -webkit-text-fill-color: var(--text-primary) !important;
+  transition: background-color 9999s ease-in-out 0s;
+  caret-color: var(--text-primary);
+}
+
+/* ── Shared glass card ─────────────────────────────────── */
 .glass-card {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -112,29 +141,34 @@ body::after {
   border-radius: var(--r-lg);
 }
 
-/* ── Shared mono label ────────────────────────────────── */
+/* ── Typography utilities ──────────────────────────────── */
+.heading-brand {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--text-bright);
+}
 .mono-label {
   font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 0.12em;
+  font-size: 11px;
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 
-/* ── Neon glow text utility ───────────────────────────── */
-.glow-purple { text-shadow: 0 0 12px var(--purple-glow); color: var(--purple-bright); }
-.glow-cyan   { text-shadow: 0 0 12px var(--cyan-glow);   color: var(--cyan-bright);   }
-.glow-green  { color: var(--green-bright); text-shadow: 0 0 8px rgba(16,185,129,0.5); }
+/* ── Glow text utilities ───────────────────────────────── */
+.glow-purple { text-shadow: 0 0 10px var(--purple-glow); color: var(--purple-bright); }
+.glow-cyan   { text-shadow: 0 0 10px var(--cyan-glow);   color: var(--cyan-bright);   }
+.glow-green  { color: var(--green-bright); text-shadow: 0 0 8px rgba(16,185,129,0.4); }
 
-/* ── Keyframes ────────────────────────────────────────── */
+/* ── Keyframes ─────────────────────────────────────────── */
 @keyframes pulse-ring {
   0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16,185,129,0.5); }
-  70%  { transform: scale(1);    box-shadow: 0 0 0 6px rgba(16,185,129,0);  }
-  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16,185,129,0);   }
+  70%  { transform: scale(1);    box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16,185,129,0);  }
 }
 @keyframes orb-float {
   0%, 100% { transform: translate(0, 0) scale(1); }
-  50%       { transform: translate(20px, -15px) scale(1.04); }
+  50%       { transform: translate(16px, -12px) scale(1.03); }
 }
 @keyframes scanline {
   0%   { transform: translateY(-100%); }
@@ -142,9 +176,9 @@ body::after {
 }
 @keyframes flicker {
   0%, 95%, 100% { opacity: 1; }
-  96%            { opacity: 0.85; }
+  96%            { opacity: 0.92; }
   97%            { opacity: 1; }
-  98%            { opacity: 0.9; }
+  98%            { opacity: 0.95; }
 }
 @keyframes blink-cursor {
   0%, 100% { opacity: 1; }
@@ -154,29 +188,45 @@ body::after {
   from { transform: rotate(0deg); }
   to   { transform: rotate(360deg); }
 }
+@keyframes shimmer-sweep {
+  0%   { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
-/* ════════════════════════════════════════════════════════
-   SETTINGS CONTEXT — live CSS variables
-   These are overridden by SettingsContext on :root
-   ════════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════
+   SETTINGS CONTEXT — live CSS variables overridden by JS
+   ══════════════════════════════════════════════════════════ */
 :root {
   --accent-primary:   #8b5cf6;
   --accent-secondary: #22d3ee;
   --accent-tertiary:  #a78bfa;
-  --accent-glow:      rgba(139,92,246,0.35);
-  --accent-dim:       rgba(139,92,246,0.15);
-  --border-accent:    rgba(139,92,246,0.25);
-  --transition-speed: 300ms;
+  --accent-glow:      rgba(139,92,246,0.30);
+  --accent-dim:       rgba(139,92,246,0.12);
+  --border-accent:    rgba(139,92,246,0.22);
+  --transition-speed: 200ms;
 }
 
-/* ── Apply transition-speed to common transitions ──────── */
+/* Universal transition duration from settings */
 *, *::before, *::after {
-  transition-duration: var(--transition-speed, 300ms);
+  transition-duration: var(--transition-speed, 200ms);
 }
-/* But don't slow down layout / transform animations driven by framer */
+/* Exclude Framer Motion — it manages its own timing */
 [data-framer-component-type], .motion-div { transition: none !important; }
 
-/* ── CRT scanline overlay (.crt-on on <html>) ─────────── */
+/* ── Reduced motion ────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── CRT scanline overlay (.crt-on on <html>) ──────────── */
 html.crt-on::before {
   content: '';
   position: fixed;
@@ -187,8 +237,8 @@ html.crt-on::before {
     0deg,
     transparent,
     transparent 2px,
-    rgba(0,0,0,0.07) 2px,
-    rgba(0,0,0,0.07) 4px
+    rgba(0,0,0,0.055) 2px,
+    rgba(0,0,0,0.055) 4px
   );
   animation: crt-flicker 8s infinite;
 }
@@ -198,10 +248,19 @@ html.crt-on::after {
   inset: 0;
   z-index: 9998;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.35) 100%);
+  background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.28) 100%);
 }
 @keyframes crt-flicker {
   0%, 97%, 100% { opacity: 1; }
-  98% { opacity: 0.92; }
+  98% { opacity: 0.94; }
   99% { opacity: 1; }
 }
+
+/* ── Focus visible styles ──────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+button:focus-visible,
+a:focus-visible { outline-offset: 3px; }

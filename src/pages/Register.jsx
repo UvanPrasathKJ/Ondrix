@@ -157,7 +157,13 @@ function Register() {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.12, duration: 0.5, ease: [0.34, 1.56, 0.64, 1] }}
         >
-          <div className="register-icon">🛡️</div>
+          <div className="register-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="m9 12 2 2 4-4" strokeWidth="2"/>
+            </svg>
+          </div>
         </motion.div>
 
         {/* Heading */}
@@ -420,10 +426,13 @@ function Register() {
                 <>
                   <motion.span
                     animate={{ rotate: 360 }}
-                    transition={{ repeat: Infinity, duration: 0.75, ease: 'linear' }}
-                    style={{ display: 'inline-block', fontSize: 16 }}
+                    transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
+                    style={{ display: 'inline-flex' }}
                   >
-                    ⟳
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+                      stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+                      <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+                    </svg>
                   </motion.span>
                   Initializing...
                 </>
@@ -441,7 +450,7 @@ function Register() {
           </motion.button>
         </form>
 
-        {/* Footer — purple link */}
+        {/* Footer */}
         <motion.p
           className="register-footer"
           initial={{ opacity: 0 }}
@@ -450,6 +459,15 @@ function Register() {
         >
           Already have an account?{' '}
           <Link to="/login">Login</Link>
+        </motion.p>
+
+        <motion.p
+          className="register-disclaimer"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.72, duration: 0.3 }}
+        >
+          Demo only — no real accounts are created
         </motion.p>
       </motion.div>
     </div>

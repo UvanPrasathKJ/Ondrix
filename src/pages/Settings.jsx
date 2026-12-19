@@ -5,7 +5,7 @@
 import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Sidebar from '../components/Sidebar';
-import { useSettings, DEFAULTS } from '../context/SettingsContext';
+import { useSettings } from '../context/SettingsContext';
 import '../styles/Settings.css';
 
 /* ── Icons (inline SVGs, unchanged from previous version) ── */
@@ -41,10 +41,21 @@ const ENC_OPTS  = [{id:'aes256',label:'AES-256',desc:'Symmetric'},{id:'rsa2048',
 const TIMEOUT_OPTS = ['15min','30min','1hr','Never'];
 const REGION_OPTS  = ['auto','Asia','Europe','Americas'];
 
+/* ── Tab definitions ── */
+const TABS = [
+  { id: 'appearance', label: 'Appearance', Icon: IconPalette },
+  { id: 'account',    label: 'Account',    Icon: IconUser },
+  { id: 'security',   label: 'Security',   Icon: IconShield },
+  { id: 'network',    label: 'Network',    Icon: IconRoute },
+  { id: 'notifs',     label: 'Notifications', Icon: IconBell },
+  { id: 'data',       label: 'Data & Privacy', Icon: IconDatabase },
+  { id: 'about',      label: 'About',      Icon: IconInfo },
+];
+
 /* ── "Backend coming soon" toast ── */
 function useToast() {
   const [msg, setMsg] = useState('');
-  const show = useCallback((m = 'Backend integration coming soon') => {
+  const show = useCallback((m = 'Requires backend integration') => {
     setMsg(m); setTimeout(() => setMsg(''), 2600);
   }, []);
   return [msg, show];
@@ -215,6 +226,7 @@ export default function Settings() {
   const [saved,   setSaved]   = useState(false);
   const [pwModal, setPwModal] = useState(false);
   const [toast,   showToast]  = useToast();
+  const [activeTab, setActiveTab] = useState('appearance');
 
   const handleSave = useCallback(() => {
     setSaved(true); setTimeout(() => setSaved(false), 2200);
@@ -235,7 +247,7 @@ export default function Settings() {
 
         {/* HEADER */}
         <motion.header className="ss-header"
-          initial={{opacity:0,y:-12}} animate={{opacity:1,y:0}} transition={{duration:0.36}}>
+          initial={{opacity:0,y:-10}} animate={{opacity:1,y:0}} transition={{duration:0.32}}>
           <div className="ss-header__left">
             <h1 className="ss-header__title"><span className="ss-header__caret">›</span> Settings</h1>
             <span className="ss-header__sub">// system configuration</span>
@@ -244,8 +256,8 @@ export default function Settings() {
             <AnimatePresence>
               {saved && (
                 <motion.span className="ss-saved"
-                  initial={{opacity:0,scale:0.82,x:8}} animate={{opacity:1,scale:1,x:0}}
-                  exit={{opacity:0,scale:0.82,x:8}} transition={{duration:0.2}}>
+                  initial={{opacity:0,scale:0.84,x:6}} animate={{opacity:1,scale:1,x:0}}
+                  exit={{opacity:0,scale:0.84,x:6}} transition={{duration:0.18}}>
                   <IconCheck /> Saved
                 </motion.span>
               )}
@@ -255,185 +267,239 @@ export default function Settings() {
           </div>
         </motion.header>
 
+        {/* TAB NAV */}
+        <div className="ss-tabs-wrap" role="tablist" aria-label="Settings categories">
+          {TABS.map(({ id, label, Icon: TabIcon }) => (
+            <button
+              key={id}
+              className={`ss-tab${activeTab === id ? ' active' : ''}`}
+              role="tab"
+              aria-selected={activeTab === id}
+              onClick={() => setActiveTab(id)}
+            >
+              <TabIcon />
+              {label}
+            </button>
+          ))}
+        </div>
+
         <div className="ss-content">
 
-          {/* 1 ── THEME — immediately changes CSS vars on :root */}
-          <Section icon={IconPalette} title="Theme" accent="purple" tag="PALETTE" index={0}>
-            <p className="ss-hint">Clicking a theme changes accent colours across the entire app instantly.</p>
-            <div className="ss-theme-grid">
-              {THEMES.map(t => (
-                <ThemeCard key={t.id} theme={t} selected={settings.theme===t.id}
-                  onSelect={v => updateSetting('theme', v)}/>
-              ))}
-            </div>
-            <div className="ss-palette-bar">
-              <span className="ss-palette-bar__label">ACTIVE</span>
-              <div className="ss-palette-bar__dots">
-                {activeTheme.swatches.map((c,i) => (
-                  <motion.span key={`${activeTheme.id}-${i}`} className="ss-palette-bar__dot"
-                    style={{background:c,boxShadow:`0 0 8px ${c}`}}
-                    initial={{scale:0}} animate={{scale:1}}
-                    transition={{delay:i*0.05,type:'spring',stiffness:500,damping:22}}/>
-                ))}
-              </div>
-              <span className="ss-palette-bar__name" style={{color:activeTheme.primary}}>{activeTheme.label}</span>
-            </div>
-          </Section>
-
-          {/* 2 ── ANIMATION SPEED — sets --transition-speed CSS var */}
-          <Section icon={IconZap} title="Animation Speed" accent="cyan" tag="MOTION" index={1}>
-            <p className="ss-hint">Sets <code>--transition-speed</code> on <code>:root</code> — all CSS transitions reference it.</p>
-            <OptionPills options={SPEEDS} value={settings.animationSpeed}
-              onChange={v => updateSetting('animationSpeed', v)} accent="cyan"/>
-          </Section>
-
-          {/* 3 ── SIMULATION MODE — read by NetworkMonitor */}
-          <Section icon={IconCpu} title="Simulation Mode" accent="amber" tag="ROUTING" index={2}>
-            <p className="ss-hint">
-              <strong>Auto</strong> — Network Monitor generates routes on an interval.{' '}
-              <strong>Manual</strong> — only the "NEW ROUTE" button triggers generation.
-            </p>
-            <OptionPills options={SIM_MODES} value={settings.simulationMode}
-              onChange={v => updateSetting('simulationMode', v)} accent="amber"/>
-          </Section>
-
-          {/* 4 ── DISPLAY & EFFECTS — CRT overlay + sound mute */}
-          <Section icon={IconMonitor} title="Display &amp; Effects" accent="green" tag="FX" index={3}>
-            <p className="ss-hint">CRT adds a scanline overlay to the entire app. Sound mutes all audio cues.</p>
-            <div className="ss-toggles">
-              <Toggle id="toggle-crt" label="CRT Effect"
-                desc="Scanlines + phosphor glow via .crt-on class on <html>"
-                value={settings.crtEffect} onChange={v => updateSetting('crtEffect', v)} accent="green"/>
-              <Toggle id="toggle-sound" label="Sound Effects"
-                desc="Mutes / unmutes all audio cues across the app"
-                value={settings.soundEffects} onChange={v => updateSetting('soundEffects', v)} accent="cyan"/>
-            </div>
-          </Section>
-
-          {/* 5 ── ACCOUNT */}
-          <Section icon={IconUser} title="Account" accent="purple" tag="PROFILE" index={4}>
-            <p className="ss-hint">Username and email are stored locally. Backend integration coming soon.</p>
-            <Field label="Username" value={settings.username}
-              onChange={v => updateSetting('username', v)} placeholder="operator_01"/>
-            <Field label="Email" value={settings.email}
-              onChange={v => updateSetting('email', v)} type="email" placeholder="you@anonnet.io"/>
-            <div className="ss-action-row">
-              <button className="ss-action-btn ss-action-btn--purple" onClick={() => setPwModal(true)}>
-                <IconLock /> Change Password
-              </button>
-            </div>
-          </Section>
-
-          {/* 6 ── SECURITY */}
-          <Section icon={IconShield} title="Security" accent="cyan" tag="ENCRYPTION" index={5}>
-            <p className="ss-hint">Encryption strength is reflected in the Network Monitor live metrics card.</p>
-            <div className="ss-field"><label className="ss-field__label">Encryption Strength</label></div>
-            <OptionPills options={ENC_OPTS} value={settings.encryptionStrength}
-              onChange={v => updateSetting('encryptionStrength', v)} accent="cyan"/>
-            <Select label="Session Timeout" value={settings.sessionTimeout}
-              onChange={v => updateSetting('sessionTimeout', v)}
-              options={TIMEOUT_OPTS} desc="Auto-disconnect after idle period"/>
-            <div className="ss-action-row ss-action-row--col">
-              <button className="ss-action-btn ss-action-btn--amber" onClick={comingSoon}>
-                <IconKey /> Regenerate Keys
-              </button>
-              <span className="ss-action-warn">⚠ This will invalidate your current session</span>
-            </div>
-            <button className="ss-action-btn ss-action-btn--red" onClick={comingSoon}>
-              <IconTrash /> Clear Chat History
-            </button>
-          </Section>
-
-          {/* 7 ── NETWORK PREFERENCES — hop count feeds into buildRoute() */}
-          <Section icon={IconRoute} title="Network Preferences" accent="amber" tag="ROUTING" index={6}>
-            <p className="ss-hint">
-              Hop Count controls how many RTX relay nodes appear in each generated route.
-              Relay Region is stored and will filter nodes in a future update.
-            </p>
-            <HopSlider value={settings.hopCount} onChange={v => updateSetting('hopCount', v)}/>
-            <Select label="Relay Region" value={settings.relayRegion}
-              onChange={v => updateSetting('relayRegion', v)}
-              options={REGION_OPTS} desc="Geographic region for relay node selection"/>
-          </Section>
-
-          {/* 8 ── NOTIFICATIONS */}
-          <Section icon={IconBell} title="Notifications" accent="green" tag="ALERTS" index={7}>
-            <p className="ss-hint">
-              Toggles store boolean state. Events that fire console.log when the relevant flag is ON:
-              chat message → <code>fireNotification('message')</code>,
-              route change → <code>fireNotification('route')</code>,
-              node offline → <code>fireNotification('nodeOffline')</code>.
-            </p>
-            <div className="ss-toggles">
-              <Toggle id="notif-msg"  label="New Message Alerts"
-                desc="Logs alert when a new encrypted message arrives"
-                value={settings.notifMessages}    onChange={v=>updateSetting('notifMessages',v)}    accent="green"/>
-              <Toggle id="notif-rt"   label="Route Change Alerts"
-                desc="Logs alert when the active routing path is recalculated"
-                value={settings.notifRoute}       onChange={v=>updateSetting('notifRoute',v)}       accent="cyan"/>
-              <Toggle id="notif-node" label="Node Offline Alerts"
-                desc="Logs alert when a relay node drops from the network"
-                value={settings.notifNodeOffline} onChange={v=>updateSetting('notifNodeOffline',v)} accent="amber"/>
-            </div>
-          </Section>
-
-          {/* 9 ── DATA & PRIVACY */}
-          <Section icon={IconDatabase} title="Data &amp; Privacy" accent="red" tag="DATA" index={8}>
-            <p className="ss-hint">These actions require backend integration — placeholder UI only.</p>
-            <div className="ss-btn-group">
-              <button className="ss-action-btn ss-action-btn--ghost"  onClick={comingSoon}><IconExport /> Export Chat Logs</button>
-              <button className="ss-action-btn ss-action-btn--orange" onClick={comingSoon}><IconTrash /> Clear Local Data</button>
-              <button className="ss-action-btn ss-action-btn--red"    onClick={comingSoon}><IconX /> Delete Account</button>
-            </div>
-          </Section>
-
-          {/* 10 ── ABOUT */}
-          <Section icon={IconInfo} title="About" accent="cyan" tag="INFO" index={9}>
-            <div className="ss-about-grid">
-              {[['Version','v2.0','cyan'],['Build','2026-06-21',null],['Last Updated','June 2026',null],['License','MIT',null]].map(([k,v,c])=>(
-                <div key={k} className="ss-about-row">
-                  <span className="ss-about-key">{k}</span>
-                  <span className={`ss-about-val${c?` ss-about-val--${c}`:''}`}>{v}</span>
+          {/* ── APPEARANCE TAB ── */}
+          {activeTab === 'appearance' && (
+            <>
+              <Section icon={IconPalette} title="Theme" accent="purple" tag="PALETTE" index={0}>
+                <p className="ss-hint">Clicking a theme updates accent colours instantly across the entire app. Your choice is saved automatically.</p>
+                <div className="ss-theme-grid">
+                  {THEMES.map(t => (
+                    <ThemeCard key={t.id} theme={t} selected={settings.theme===t.id}
+                      onSelect={v => updateSetting('theme', v)}/>
+                  ))}
                 </div>
-              ))}
-            </div>
-            <a className="ss-action-btn ss-action-btn--ghost ss-github-btn"
-              href="https://github.com" target="_blank" rel="noopener noreferrer">
-              <IconGithub /> View on GitHub
-            </a>
-          </Section>
+                <div className="ss-palette-bar">
+                  <span className="ss-palette-bar__label">ACTIVE</span>
+                  <div className="ss-palette-bar__dots">
+                    {activeTheme.swatches.map((c,i) => (
+                      <motion.span key={`${activeTheme.id}-${i}`} className="ss-palette-bar__dot"
+                        style={{background:c,boxShadow:`0 0 6px ${c}`}}
+                        initial={{scale:0}} animate={{scale:1}}
+                        transition={{delay:i*0.05,type:'spring',stiffness:500,damping:22}}/>
+                    ))}
+                  </div>
+                  <span className="ss-palette-bar__name" style={{color:activeTheme.primary}}>{activeTheme.label}</span>
+                </div>
+              </Section>
 
-          {/* CONFIG SNAPSHOT */}
-          <motion.div className="ss-snapshot"
-            initial={{opacity:0,y:18}} animate={{opacity:1,y:0}} transition={{duration:0.4,delay:0.32}}>
-            <div className="ss-snapshot__head">
-              <span className="ss-snapshot__icon"><IconTerminal /></span>
-              <span className="ss-snapshot__title">CONFIG SNAPSHOT</span>
-              <span className="ss-snapshot__tag">SettingsContext</span>
-            </div>
-            <pre className="ss-snapshot__body">
-              {[
-                ['theme',               settings.theme,                                       activeTheme.primary],
-                ['animation_speed',     settings.animationSpeed,                              'var(--cyan)'],
-                ['simulation_mode',     settings.simulationMode,                              'var(--amber)'],
-                ['crt_effect',          settings.crtEffect    ?'enabled':'disabled',          settings.crtEffect    ?'var(--green-bright)':null],
-                ['sound_effects',       settings.soundEffects ?'enabled':'disabled',          settings.soundEffects ?'var(--green-bright)':null],
-                ['username',            settings.username,                                    'var(--purple-bright)'],
-                ['encryption_strength', settings.encryptionStrength,                         'var(--cyan)'],
-                ['session_timeout',     settings.sessionTimeout,                              'var(--amber)'],
-                ['hop_count',           String(settings.hopCount),                            'var(--cyan)'],
-                ['relay_region',        settings.relayRegion,                                 'var(--amber)'],
-                ['notif_messages',      settings.notifMessages    ?'enabled':'disabled',      settings.notifMessages    ?'var(--green-bright)':null],
-                ['notif_route',         settings.notifRoute       ?'enabled':'disabled',      settings.notifRoute       ?'var(--green-bright)':null],
-                ['notif_node_offline',  settings.notifNodeOffline ?'enabled':'disabled',      settings.notifNodeOffline ?'var(--green-bright)':null],
-              ].map(([k,v,col]) => (
-                <span key={k}>
-                  <span className="ss-snap-key">{(k+' ').padEnd(22,'·')} </span>
-                  <span className="ss-snap-val" style={{color:col||'rgba(255,255,255,0.22)'}}>{v}</span>{'\n'}
-                </span>
-              ))}
-            </pre>
-          </motion.div>
+              <Section icon={IconZap} title="Animation Speed" accent="cyan" tag="MOTION" index={1}>
+                <p className="ss-hint">Controls how fast interface transitions, hover effects and sidebar animations play. Slower speeds are easier on the eyes; faster speeds feel more responsive.</p>
+                <OptionPills options={SPEEDS} value={settings.animationSpeed}
+                  onChange={v => updateSetting('animationSpeed', v)} accent="cyan"/>
+              </Section>
+
+              <Section icon={IconMonitor} title="Display Effects" accent="green" tag="FX" index={2}>
+                <p className="ss-hint">Visual overlay effects for the entire interface.</p>
+                <div className="ss-toggles">
+                  <Toggle id="toggle-crt" label="CRT Scanlines"
+                    desc="Adds a subtle scanline overlay that mimics an old CRT monitor screen"
+                    value={settings.crtEffect} onChange={v => updateSetting('crtEffect', v)} accent="green"/>
+                  <Toggle id="toggle-sound" label="Sound Effects"
+                    desc="Enables audio feedback for interactions (requires browser audio permission)"
+                    value={settings.soundEffects} onChange={v => updateSetting('soundEffects', v)} accent="cyan"/>
+                </div>
+              </Section>
+            </>
+          )}
+
+          {/* ── ACCOUNT TAB ── */}
+          {activeTab === 'account' && (
+            <Section icon={IconUser} title="Account" accent="purple" tag="PROFILE" index={0}>
+              <p className="ss-hint">Your display name and email are stored locally in your browser. No data is sent to a server.</p>
+              <span className="ss-backend-note">⚠ Backend integration required for real account management</span>
+              <Field label="Username" value={settings.username}
+                onChange={v => updateSetting('username', v)} placeholder="operator_01"/>
+              <Field label="Email" value={settings.email}
+                onChange={v => updateSetting('email', v)} type="email" placeholder="you@anonnet.io"/>
+              <div className="ss-action-row">
+                <button className="ss-action-btn ss-action-btn--purple" onClick={() => setPwModal(true)}>
+                  <IconLock /> Change Password
+                </button>
+              </div>
+            </Section>
+          )}
+
+          {/* ── SECURITY TAB ── */}
+          {activeTab === 'security' && (
+            <>
+              <Section icon={IconShield} title="Encryption" accent="cyan" tag="ENCRYPTION" index={0}>
+                <p className="ss-hint">The selected algorithm is shown in the Network Monitor live metrics. This is a display-only setting — the demo does not perform real encryption.</p>
+                <span className="ss-backend-note">⚠ Demonstration only — no real encryption is performed</span>
+                <div className="ss-field"><label className="ss-field__label">Encryption Algorithm</label></div>
+                <OptionPills options={ENC_OPTS} value={settings.encryptionStrength}
+                  onChange={v => updateSetting('encryptionStrength', v)} accent="cyan"/>
+              </Section>
+
+              <Section icon={IconShield} title="Session" accent="amber" tag="SESSION" index={1}>
+                <Select label="Auto-disconnect Timeout" value={settings.sessionTimeout}
+                  onChange={v => updateSetting('sessionTimeout', v)}
+                  options={TIMEOUT_OPTS} desc="Automatically end your session after this period of inactivity"/>
+                <div className="ss-action-row ss-action-row--col">
+                  <button className="ss-action-btn ss-action-btn--amber" onClick={comingSoon}>
+                    <IconKey /> Regenerate Keys
+                  </button>
+                  <span className="ss-action-warn">This would invalidate your current session (requires backend)</span>
+                </div>
+              </Section>
+
+              <Section icon={IconShield} title="Danger Zone" accent="red" tag="DESTRUCTIVE" index={2}>
+                <div className="ss-danger-zone">
+                  <div className="ss-danger-zone__head">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span className="ss-danger-zone__title">Irreversible Actions</span>
+                  </div>
+                  <div className="ss-danger-zone__body">
+                    <p className="ss-danger-desc">These actions permanently remove data. They cannot be undone. Backend integration is required for real data deletion.</p>
+                    <button className="ss-action-btn ss-action-btn--red" onClick={comingSoon}>
+                      <IconTrash /> Clear All Chat History
+                    </button>
+                  </div>
+                </div>
+              </Section>
+            </>
+          )}
+
+          {/* ── NETWORK TAB ── */}
+          {activeTab === 'network' && (
+            <>
+              <Section icon={IconCpu} title="Simulation Mode" accent="amber" tag="ROUTING" index={0}>
+                <p className="ss-hint">Controls how the Network Monitor generates routes. Auto mode runs continuously on a timer. Manual mode only generates a route when you press the button.</p>
+                <OptionPills options={SIM_MODES} value={settings.simulationMode}
+                  onChange={v => updateSetting('simulationMode', v)} accent="amber"/>
+              </Section>
+
+              <Section icon={IconRoute} title="Routing Preferences" accent="cyan" tag="HOPS" index={1}>
+                <p className="ss-hint">These settings control the simulated routing behaviour in the Network Monitor.</p>
+                <HopSlider value={settings.hopCount} onChange={v => updateSetting('hopCount', v)}/>
+                <Select label="Relay Region" value={settings.relayRegion}
+                  onChange={v => updateSetting('relayRegion', v)}
+                  options={REGION_OPTS} desc="Preferred geographic region for relay node selection (applies in a future update)"/>
+              </Section>
+            </>
+          )}
+
+          {/* ── NOTIFICATIONS TAB ── */}
+          {activeTab === 'notifs' && (
+            <Section icon={IconBell} title="Notifications" accent="green" tag="ALERTS" index={0}>
+              <p className="ss-hint">These toggles enable in-app alerts for specific events. Alerts appear as browser notifications when you have permission, and are also logged to the browser console.</p>
+              <div className="ss-toggles">
+                <Toggle id="notif-msg"  label="New Message Alerts"
+                  desc="Alert when a new encrypted message arrives in a conversation"
+                  value={settings.notifMessages}    onChange={v=>updateSetting('notifMessages',v)}    accent="green"/>
+                <Toggle id="notif-rt"   label="Route Change Alerts"
+                  desc="Alert when the active anonymous routing path is recalculated"
+                  value={settings.notifRoute}       onChange={v=>updateSetting('notifRoute',v)}       accent="cyan"/>
+                <Toggle id="notif-node" label="Node Offline Alerts"
+                  desc="Alert when a relay node drops from the simulated network"
+                  value={settings.notifNodeOffline} onChange={v=>updateSetting('notifNodeOffline',v)} accent="amber"/>
+              </div>
+            </Section>
+          )}
+
+          {/* ── DATA & PRIVACY TAB ── */}
+          {activeTab === 'data' && (
+            <Section icon={IconDatabase} title="Data &amp; Privacy" accent="red" tag="DATA" index={0}>
+              <p className="ss-hint">Manage your locally stored data. These features require a backend to perform real data operations — the buttons below are placeholders.</p>
+              <span className="ss-backend-note">⚠ Backend integration required</span>
+              <div className="ss-btn-group">
+                <button className="ss-action-btn ss-action-btn--ghost"  onClick={comingSoon}><IconExport /> Export Chat Logs</button>
+                <button className="ss-action-btn ss-action-btn--orange" onClick={comingSoon}><IconTrash /> Clear Local Storage</button>
+              </div>
+
+              <div className="ss-danger-zone" style={{marginTop:'4px'}}>
+                <div className="ss-danger-zone__head">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <span className="ss-danger-zone__title">Delete Account</span>
+                </div>
+                <div className="ss-danger-zone__body">
+                  <p className="ss-danger-desc">Permanently deletes your account and all associated data. This action cannot be reversed.</p>
+                  <button className="ss-action-btn ss-action-btn--red" onClick={comingSoon}>
+                    <IconX /> Delete Account
+                  </button>
+                </div>
+              </div>
+            </Section>
+          )}
+
+          {/* ── ABOUT TAB ── */}
+          {activeTab === 'about' && (
+            <>
+              <Section icon={IconInfo} title="About Ondrix" accent="cyan" tag="INFO" index={0}>
+                <div className="ss-about-grid">
+                  {[['Version','v2.0','cyan'],['Build','2026.12',''],['Last Updated','December 2026',''],['License','MIT','']].map(([k,v,c])=>(
+                    <div key={k} className="ss-about-row">
+                      <span className="ss-about-key">{k}</span>
+                      <span className={`ss-about-val${c?` ss-about-val--${c}`:''}`}>{v}</span>
+                    </div>
+                  ))}
+                </div>
+                <a className="ss-action-btn ss-action-btn--ghost ss-github-btn"
+                  href="https://github.com" target="_blank" rel="noopener noreferrer">
+                  <IconGithub /> View on GitHub
+                </a>
+              </Section>
+
+              {/* Config Snapshot */}
+              <motion.div className="ss-snapshot"
+                initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:0.36,delay:0.12}}>
+                <div className="ss-snapshot__head">
+                  <span className="ss-snapshot__icon"><IconTerminal /></span>
+                  <span className="ss-snapshot__title">CONFIG SNAPSHOT</span>
+                  <span className="ss-snapshot__tag">SettingsContext</span>
+                </div>
+                <pre className="ss-snapshot__body">
+                  {[
+                    ['theme',               settings.theme,                                       activeTheme.primary],
+                    ['animation_speed',     settings.animationSpeed,                              'var(--cyan)'],
+                    ['simulation_mode',     settings.simulationMode,                              'var(--amber)'],
+                    ['crt_effect',          settings.crtEffect    ?'enabled':'disabled',          settings.crtEffect    ?'var(--green-bright)':null],
+                    ['sound_effects',       settings.soundEffects ?'enabled':'disabled',          settings.soundEffects ?'var(--green-bright)':null],
+                    ['username',            settings.username,                                    'var(--accent-tertiary)'],
+                    ['encryption_strength', settings.encryptionStrength,                         'var(--cyan)'],
+                    ['session_timeout',     settings.sessionTimeout,                              'var(--amber)'],
+                    ['hop_count',           String(settings.hopCount),                            'var(--cyan)'],
+                    ['relay_region',        settings.relayRegion,                                 'var(--amber)'],
+                    ['notif_messages',      settings.notifMessages    ?'enabled':'disabled',      settings.notifMessages    ?'var(--green-bright)':null],
+                    ['notif_route',         settings.notifRoute       ?'enabled':'disabled',      settings.notifRoute       ?'var(--green-bright)':null],
+                    ['notif_node_offline',  settings.notifNodeOffline ?'enabled':'disabled',      settings.notifNodeOffline ?'var(--green-bright)':null],
+                  ].map(([k,v,col]) => (
+                    <span key={k}>
+                      <span className="ss-snap-key">{(k+' ').padEnd(22,'·')} </span>
+                      <span className="ss-snap-val" style={{color:col||'rgba(255,255,255,0.20)'}}>{v}</span>{'\n'}
+                    </span>
+                  ))}
+                </pre>
+              </motion.div>
+            </>
+          )}
 
         </div>
       </main>
