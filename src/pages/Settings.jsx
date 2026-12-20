@@ -285,6 +285,11 @@ export default function Settings() {
 
         <div className="ss-content">
 
+          <p className="ss-autosave-note">
+            Theme, animation, simulation and notification preferences apply instantly and are stored
+            automatically in this browser. Account fields use Save to confirm; Reset restores defaults.
+          </p>
+
           {/* ── APPEARANCE TAB ── */}
           {activeTab === 'appearance' && (
             <>
@@ -310,7 +315,8 @@ export default function Settings() {
                 </div>
               </Section>
 
-              <Section icon={IconZap} title="Animation Speed" accent="cyan" tag="MOTION" index={1}>
+              <div className="ss-two-col">
+                <Section icon={IconZap} title="Animation Speed" accent="cyan" tag="MOTION" index={1}>
                 <p className="ss-hint">Controls how fast interface transitions, hover effects and sidebar animations play. Slower speeds are easier on the eyes; faster speeds feel more responsive.</p>
                 <OptionPills options={SPEEDS} value={settings.animationSpeed}
                   onChange={v => updateSetting('animationSpeed', v)} accent="cyan"/>
@@ -327,6 +333,7 @@ export default function Settings() {
                     value={settings.soundEffects} onChange={v => updateSetting('soundEffects', v)} accent="cyan"/>
                 </div>
               </Section>
+              </div>
             </>
           )}
 
@@ -390,7 +397,8 @@ export default function Settings() {
           {/* ── NETWORK TAB ── */}
           {activeTab === 'network' && (
             <>
-              <Section icon={IconCpu} title="Simulation Mode" accent="amber" tag="ROUTING" index={0}>
+              <div className="ss-two-col">
+                <Section icon={IconCpu} title="Simulation Mode" accent="amber" tag="ROUTING" index={0}>
                 <p className="ss-hint">Controls how the Network Monitor generates routes. Auto mode runs continuously on a timer. Manual mode only generates a route when you press the button.</p>
                 <OptionPills options={SIM_MODES} value={settings.simulationMode}
                   onChange={v => updateSetting('simulationMode', v)} accent="amber"/>
@@ -403,6 +411,7 @@ export default function Settings() {
                   onChange={v => updateSetting('relayRegion', v)}
                   options={REGION_OPTS} desc="Preferred geographic region for relay node selection (applies in a future update)"/>
               </Section>
+              </div>
             </>
           )}
 

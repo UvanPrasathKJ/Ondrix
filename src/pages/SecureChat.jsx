@@ -183,7 +183,7 @@ function RouteInspector({ msg, onClose }) {
             <span className="ri-header-icon"><IconRoute /></span>
             <div>
               <div className="ri-title">Route Inspector</div>
-              <div className="ri-subtitle">Message trace · AES-256</div>
+              <div className="ri-subtitle">Simulated trace · AES-256</div>
             </div>
           </div>
           <button className="ri-close" onClick={onClose} aria-label="Close inspector">
@@ -251,7 +251,7 @@ function RouteInspector({ msg, onClose }) {
         </div>
         <div className="ri-footer">
           <span className="ri-footer-dot" />
-          <span>End-to-end encrypted · {route.length - 2} relay node{hops !== 1 ? 's' : ''}</span>
+          <span>Simulated end-to-end route · {route.length - 2} relay node{hops !== 1 ? 's' : ''}</span>
         </div>
       </motion.aside>
     </>
@@ -772,7 +772,6 @@ function SecureChat() {
       setIsTyping(false);
     };
   // Re-run when the active contact changes
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeId]);
 
   /* Simulated reply */
@@ -933,7 +932,7 @@ function SecureChat() {
                 <span className="chat-header-name">{activeContact.name}</span>
                 <span className="encrypted-badge">
                   <IconShield size={9} />
-                  Encrypted
+                  Encrypted · demo
                 </span>
               </div>
               <span className={`chat-header-status ${activeContact.status}`}>{statusLabel}</span>
@@ -948,12 +947,12 @@ function SecureChat() {
         {/* ── Encryption info bar ──────────────────── */}
         <div className="chat-route-bar">
           <span className="route-bar-dot" />
-          <span>E2E Encrypted via</span>
+          <span>Simulated route via</span>
           <span className="route-bar-tag">RTX-07</span>
           <span>·</span>
           <span>3 Hops</span>
           <span>·</span>
-          <span style={{ color: 'var(--green-bright)' }}>AES-256</span>
+          <span style={{ color: 'var(--green-bright)' }}>AES-256 (demo)</span>
         </div>
 
         {/* ── Message Search Bar ───────────────────────
@@ -1075,6 +1074,7 @@ function SecureChat() {
 
         {/* ── Message history ───────────────────────── */}
         <div className="chat-messages" role="log" aria-live="polite">
+          <div className="chat-messages-inner">
           {thread.length === 0 ? (
             <div className="chat-empty">
               <div className="chat-empty-icon"><IconMsgEmpty /></div>
@@ -1110,10 +1110,12 @@ function SecureChat() {
           </AnimatePresence>
 
           <div ref={messagesEndRef} />
+          </div>
         </div>
 
         {/* ── Floating input bar ────────────────────── */}
         <div className="chat-input-outer">
+          <div className="chat-input-inner">
           {/* Replying-To Context Bar — shown only when replyingTo is non-null */}
           <AnimatePresence>
             {replyingTo && (
@@ -1140,7 +1142,7 @@ function SecureChat() {
                 ref={inputRef}
                 className="chat-input"
                 rows={1}
-                placeholder={`Encrypted message to ${activeContact.name}…`}
+                placeholder={`Message to ${activeContact.name}…`}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 onKeyDown={handleKeyDown}
@@ -1152,16 +1154,16 @@ function SecureChat() {
               className="chat-send-btn"
               onClick={sendMessage}
               disabled={!draft.trim()}
-              aria-label="Send encrypted message"
+              aria-label="Send message"
               whileHover={draft.trim() ? { scale: 1.08 } : {}}
               whileTap={draft.trim() ? { scale: 0.90 } : {}}
             >
               <IconSend />
             </motion.button>
           </div>
+          </div>
         </div>
       </section>
-
       {/* ════════════════════════════════════════════
           MESSAGE ROUTE INSPECTOR DRAWER
           ════════════════════════════════════════════ */}

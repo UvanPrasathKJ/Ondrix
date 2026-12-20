@@ -236,10 +236,10 @@
 
 .profile-info-label {
   font-family: var(--mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  letter-spacing: 0.10em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -257,7 +257,7 @@
 }
 .profile-stats-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 8px;
 }
 
@@ -305,10 +305,10 @@
 }
 .profile-stat-label {
   font-family: var(--mono);
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 0.12em;
+  color: var(--text-secondary);
+  letter-spacing: 0.10em;
   text-transform: uppercase;
 }
 
@@ -402,8 +402,8 @@
 }
 .profile-device-seen {
   font-family: var(--mono);
-  font-size: 9px;
-  color: var(--text-muted);
+  font-size: 9.5px;
+  color: var(--text-secondary);
   letter-spacing: 0.04em;
 }
 .profile-active-badge {
@@ -466,8 +466,8 @@
 }
 .profile-activity-time {
   font-family: var(--mono);
-  font-size: 9px;
-  color: var(--text-muted);
+  font-size: 9.5px;
+  color: var(--text-secondary);
   white-space: nowrap;
 }
 
@@ -522,7 +522,7 @@
     grid-template-columns: 1fr;
     padding: 20px 20px 32px;
   }
-  .profile-stats-grid { grid-template-columns: repeat(3, 1fr); }
+  .profile-stats-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 768px) {
   .profile-header { padding: 12px 16px; }

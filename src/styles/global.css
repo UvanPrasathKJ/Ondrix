@@ -38,7 +38,7 @@
   --text-bright:    #e2e8f0;
   --text-primary:   #cbd5e1;
   --text-secondary: #94a3b8;
-  --text-muted:     #64748b;
+  --text-muted:     #7c8ba5;
 
   /* ── Borders ── */
   --border:        rgba(38, 48, 68, 0.9);
@@ -237,8 +237,8 @@ html.crt-on::before {
     0deg,
     transparent,
     transparent 2px,
-    rgba(0,0,0,0.055) 2px,
-    rgba(0,0,0,0.055) 4px
+    rgba(0,0,0,0.032) 2px,
+    rgba(0,0,0,0.032) 4px
   );
   animation: crt-flicker 8s infinite;
 }
@@ -248,7 +248,7 @@ html.crt-on::after {
   inset: 0;
   z-index: 9998;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(0,0,0,0.28) 100%);
+  background: radial-gradient(ellipse at 50% 50%, transparent 65%, rgba(0,0,0,0.16) 100%);
 }
 @keyframes crt-flicker {
   0%, 97%, 100% { opacity: 1; }

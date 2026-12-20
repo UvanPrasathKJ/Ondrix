@@ -196,8 +196,8 @@
 .nmc-rtx.nmc-on  { border-color: rgba(34,211,238,0.42); }
 .nmc-dest.nmc-on { border-color: rgba(52,211,153,0.55); }
 
-/* Inactive RTX */
-.nmc.nmc-dim { opacity: 0.38; filter: saturate(0.3); }
+/* Inactive RTX — visible but clearly dimmer than active nodes */
+.nmc.nmc-dim { opacity: 0.55; filter: saturate(0.45); }
 
 /* Circle icon */
 .nmc-icon {
@@ -224,10 +224,10 @@
 }
 .nmc-sub {
   font-family: var(--mono);
-  font-size: 6.5px;
-  color: var(--text-muted);
+  font-size: 7px;
+  color: var(--text-secondary);
   text-align: center;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-bottom: 3px;
 }
@@ -319,10 +319,10 @@
   align-items: center;
   gap: 7px;
   font-family: var(--mono);
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 700;
-  color: rgba(255,255,255,0.28);
-  letter-spacing: 0.16em;
+  color: rgba(255,255,255,0.42);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   margin-bottom: 8px;
 }
@@ -350,9 +350,9 @@
 .nm-card:hover { border-color: var(--border-accent); }
 .nm-card-lbl {
   font-family: var(--mono);
-  font-size: 7px; font-weight: 600;
-  color: rgba(255,255,255,0.26);
-  letter-spacing: 0.10em;
+  font-size: 8px; font-weight: 600;
+  color: rgba(255,255,255,0.42);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   margin-bottom: 2px;
 }
@@ -365,7 +365,7 @@
 }
 .nm-sm  { font-size: 10px !important; }
 .nm-sm2 { font-size: 11px !important; }
-.nm-card-hint    { font-family: var(--mono); font-size: 7px; color: rgba(255,255,255,0.20); margin-top: 1px; }
+.nm-card-hint    { font-family: var(--mono); font-size: 7.5px; color: rgba(255,255,255,0.34); margin-top: 1px; }
 .nm-card-nominal { font-family: var(--mono); font-size: 7px; color: #34d399; margin-top: 2px; }
 
 /* Color utilities — toned down glow */
@@ -388,7 +388,21 @@
 }
 .nm-route-dot  { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 .nm-route-name { font-family: var(--mono); font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.80); flex: 1; }
-.nm-route-type { font-family: var(--mono); font-size: 7.5px; color: rgba(255,255,255,0.26); letter-spacing: 0.04em; }
+.nm-route-type { font-family: var(--mono); font-size: 7.5px; color: var(--text-muted); letter-spacing: 0.04em; }
+
+/* Simulated-metrics tag in header */
+.nm-sim-tag {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(245,158,11,0.75);
+  background: rgba(245,158,11,0.07);
+  border: 1px solid rgba(245,158,11,0.18);
+  border-radius: 20px;
+  padding: 2px 9px;
+  text-transform: uppercase;
+}
 
 /* ── Node Legend ───────────────────────────────────────── */
 .nm-legend {
@@ -412,9 +426,9 @@
 }
 .nm-legend-label {
   font-family: var(--mono);
-  font-size: 8px;
-  color: rgba(255,255,255,0.45);
-  letter-spacing: 0.04em;
+  font-size: 8.5px;
+  color: rgba(255,255,255,0.55);
+  letter-spacing: 0.03em;
   white-space: nowrap;
 }
 
@@ -498,9 +512,9 @@
 .nm-hist-head-label {
   flex: 1;
   font-family: var(--mono);
-  font-size: 8px; font-weight: 700;
-  color: rgba(255,255,255,0.28);
-  letter-spacing: 0.16em;
+  font-size: 9px; font-weight: 700;
+  color: rgba(255,255,255,0.42);
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 .nm-hist-count {
@@ -597,13 +611,13 @@
 }
 .nm-hist-item__id {
   font-family: var(--mono);
-  font-size: 10.5px; font-weight: 700;
+  font-size: 11px; font-weight: 700;
   color: var(--text-bright);
 }
 .nm-hist-item__ts {
   font-family: var(--mono);
-  font-size: 8px;
-  color: rgba(255,255,255,0.28);
+  font-size: 9px;
+  color: var(--text-secondary);
 }
 .nm-hist-item__pills {
   display: flex; align-items: center; gap: 4px; flex-wrap: wrap;

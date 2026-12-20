@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import Sidebar from '../components/Sidebar';
+import { useSettings } from '../context/SettingsContext';
 import '../styles/Dashboard.css';
 
 /* ════════════════════════════════════════════════════════
@@ -201,9 +202,7 @@ function RouteCard({ id, status, traffic, hops, latency }, i) {
       <div className="route-id">{id}</div>
       <div className="route-status-row">
         <span className={`route-badge ${status}`}>{status}</span>
-        <span style={{ fontFamily:'var(--mono)', fontSize:'10px', color:'var(--text-muted)' }}>
-          {latency}
-        </span>
+        <span className="route-latency">{latency}</span>
       </div>
       <div className="route-traffic-label">Traffic Load</div>
       <div className="route-traffic-bar">
@@ -274,6 +273,7 @@ function LiveClock() {
    PAGE
    ════════════════════════════════════════════════════════ */
 function Dashboard() {
+  const { settings } = useSettings();
   const activeRoutes = ROUTES.filter((r) => r.status === 'active').length;
 
   return (
@@ -308,7 +308,7 @@ function Dashboard() {
             transition={{ duration: 0.48, ease: 'easeOut' }}
           >
             <div className="welcome-text">
-              <h2>Welcome back, username //</h2>
+              <h2>Welcome back, {settings.username ?? 'operator_01'} //</h2>
               <p>
                 {activeRoutes} active routes operating within normal parameters.
                 <br />
@@ -322,8 +322,14 @@ function Dashboard() {
 
           {/* ── Stat cards ──────────────────────────── */}
           <div className="stats-grid">
-            {STATS.map((s, i) => StatCard(s, i))}
+            {STATS.map((s, i) => StatCard(
+              s.label === 'Active Routes' ? { ...s, value: String(activeRoutes) } : s,
+              i
+            ))}
           </div>
+          <p className="dashboard-sim-note">
+            Simulated metrics — demonstration data, not live network measurements.
+          </p>
 
           {/* ── Route visualization ──────────────────── */}
           <section>

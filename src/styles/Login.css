@@ -258,7 +258,10 @@
 /* ── Button ────────────────────────────────────────────── */
 .login-btn {
   width: 100%;
-  padding: 12px;
+  height: 46px;
+  min-height: 46px;
+  max-height: 46px;
+  padding: 0 16px;
   background: linear-gradient(135deg, var(--accent-primary) 0%, rgba(34,211,238,0.9) 100%);
   color: #fff;
   border: none;
@@ -271,6 +274,9 @@
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   transition: transform 0.15s, box-shadow 0.2s, filter 0.2s;
   box-shadow: 0 4px 18px rgba(139,92,246,0.30), 0 0 0 1px rgba(255,255,255,0.05) inset;
 }
@@ -291,7 +297,16 @@
 .login-btn:not(:disabled):active { transform: scale(0.98) translateY(0); }
 .login-btn:disabled { opacity: 0.65; cursor: not-allowed; }
 
-.login-btn-text { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.login-btn-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.login-btn-text svg { flex-shrink: 0; }
 
 /* ── Divider ───────────────────────────────────────────── */
 .login-divider {

@@ -489,6 +489,7 @@ export default function NetworkMonitor() {
         <div className="nm-header">
           <div className="nm-header-left">
             <span className="nm-title">Network Monitor</span>
+            <span className="nm-sim-tag">SIMULATED</span>
             <span className={`nm-badge${simRunning && simulationMode === 'auto' ? ' nm-badge-active' : ''}`}
               style={simRunning && simulationMode === 'manual' ? {
                 background: 'rgba(245,158,11,0.1)',
